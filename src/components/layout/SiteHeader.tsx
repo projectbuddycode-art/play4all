@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion"
 import { useCallback, useEffect, useRef, useState } from "react";
 import { navItems, site, whatsappMessages, type NavId } from "@/config/site";
 import { scrollToSection, useFocusTrap, useHasMounted, useScrollLock } from "@/lib/hooks";
-import { whatsappHref } from "@/lib/contact";
+import { WA_LINK_ATTRS, whatsappHref } from "@/lib/contact";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { Logo } from "@/components/ui/Logo";
 import { buttonClass } from "@/components/ui/Button";
@@ -222,7 +222,7 @@ export function SiteHeader() {
                 Enquire now <ArrowUpRight />
               </button>
               {wa && (
-                <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "lg", "w-full")}>
+                <a href={wa} {...WA_LINK_ATTRS} className={buttonClass("outline", "lg", "w-full")}>
                   <WhatsApp /> WhatsApp us
                 </a>
               )}

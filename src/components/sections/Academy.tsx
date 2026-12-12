@@ -2,12 +2,12 @@
 
 import { motion } from "framer-motion";
 import { site, whatsappMessages } from "@/config/site";
-import { whatsappHref } from "@/lib/contact";
 import { ResponsiveVideo } from "@/components/media/ResponsiveVideo";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { EASE, MaskedLines, Reveal } from "@/components/motion/Reveal";
-import { Button, ButtonLink } from "@/components/ui/Button";
-import { ArrowRight, Clock, WhatsApp } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
+import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
+import { ArrowRight, Clock } from "@/components/ui/icons";
 
 const PILLARS = [
   { title: "Personal coaching", text: "Attention on your grip, footwork and shot selection, session by session." },
@@ -21,7 +21,6 @@ const PILLARS = [
 export function Academy() {
   const enquiry = useEnquiry();
   const { academy } = site;
-  const wa = whatsappHref(whatsappMessages.academy);
 
   return (
     <section id="academy" aria-labelledby="academy-title" className="relative bg-ink">
@@ -141,11 +140,9 @@ export function Academy() {
           <Button onClick={() => enquiry.open("academy")} icon={<ArrowRight />}>
             Enquire for coaching
           </Button>
-          {wa && (
-            <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" variant="outline">
-              <WhatsApp /> Ask about coaching
-            </ButtonLink>
-          )}
+          <WhatsAppLink message={whatsappMessages.academy} variant="outline">
+            Ask about coaching
+          </WhatsAppLink>
         </Reveal>
       </div>
     </section>

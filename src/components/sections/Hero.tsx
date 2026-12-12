@@ -3,18 +3,17 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { site, whatsappMessages } from "@/config/site";
-import { whatsappHref } from "@/lib/contact";
 import { scrollToSection } from "@/lib/hooks";
 import { ResponsiveVideo } from "@/components/media/ResponsiveVideo";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { EASE, MaskedLines } from "@/components/motion/Reveal";
-import { Button, ButtonLink } from "@/components/ui/Button";
-import { ArrowRight, WhatsApp } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
+import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
+import { ArrowRight } from "@/components/ui/icons";
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const enquiry = useEnquiry();
-  const wa = whatsappHref(whatsappMessages.booking);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "-18%"]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
@@ -92,11 +91,7 @@ export function Hero() {
           <Button variant="outline" onClick={() => enquiry.open("general")}>
             Enquire now
           </Button>
-          {wa && (
-            <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" variant="whatsapp">
-              <WhatsApp /> WhatsApp
-            </ButtonLink>
-          )}
+          <WhatsAppLink message={whatsappMessages.booking}>WhatsApp</WhatsAppLink>
         </motion.div>
       </motion.div>
 

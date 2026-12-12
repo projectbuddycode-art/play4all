@@ -3,14 +3,13 @@
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { site, whatsappMessages } from "@/config/site";
-import { whatsappHref } from "@/lib/contact";
 import { communityStills } from "@/lib/media";
+import { communityHref } from "@/lib/contact";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MaskedLines, Reveal } from "@/components/motion/Reveal";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { SocialLinks } from "@/components/ui/SocialLinks";
-import { WhatsApp } from "@/components/ui/icons";
+import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
 
 const POINTS = [
   { title: "Play", text: "Find partners for your next game, whatever your level." },
@@ -25,7 +24,7 @@ export function Community() {
   const yA = useTransform(scrollYProgress, [0, 1], ["6%", "-6%"]);
   const yB = useTransform(scrollYProgress, [0, 1], ["-4%", "8%"]);
 
-  const communityLink = site.social.whatsappCommunity || whatsappHref(whatsappMessages.community);
+  const communityLink = communityHref();
 
   return (
     <section id="community" aria-labelledby="community-title" className="relative overflow-hidden bg-ink py-24 md:py-32 lg:py-40">
@@ -54,9 +53,9 @@ export function Community() {
 
           <Reveal delay={0.2} className="mt-10 space-y-6">
             {communityLink ? (
-              <ButtonLink href={communityLink} target="_blank" rel="noopener noreferrer" variant="whatsapp" className="w-full sm:w-auto">
-                <WhatsApp /> Join on WhatsApp
-              </ButtonLink>
+              <WhatsAppLink href={communityLink} className="w-full sm:w-auto">
+                Join on WhatsApp
+              </WhatsAppLink>
             ) : (
               <Button onClick={() => enquiry.open("general")} className="w-full sm:w-auto">
                 Enquire to join

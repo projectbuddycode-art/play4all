@@ -1,13 +1,14 @@
 "use client";
 
 import { site, whatsappMessages } from "@/config/site";
-import { mailHref, telHref, whatsappHref } from "@/lib/contact";
+import { mailHref, telHref } from "@/lib/contact";
 import { scrollToSection } from "@/lib/hooks";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { Logo } from "@/components/ui/Logo";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { SocialLinks } from "@/components/ui/SocialLinks";
-import { ArrowRight, ArrowUpRight, WhatsApp } from "@/components/ui/icons";
+import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
+import { ArrowRight, ArrowUpRight } from "@/components/ui/icons";
 
 const COLUMNS = [
   {
@@ -31,7 +32,6 @@ const COLUMNS = [
 
 export function SiteFooter() {
   const enquiry = useEnquiry();
-  const wa = whatsappHref(whatsappMessages.general);
   const tel = telHref();
   const mail = mailHref();
   const year = new Date().getFullYear();
@@ -55,11 +55,9 @@ export function SiteFooter() {
             <Button onClick={() => enquiry.open("membership")} icon={<ArrowRight />}>
               Membership enquiry
             </Button>
-            {wa && (
-              <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" variant="outline">
-                <WhatsApp /> WhatsApp
-              </ButtonLink>
-            )}
+            <WhatsAppLink message={whatsappMessages.general} variant="outline">
+              WhatsApp
+            </WhatsAppLink>
           </div>
         </div>
 

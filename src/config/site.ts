@@ -36,9 +36,8 @@ export const site = {
 
   contact: {
     /**
-     * TODO(client): business WhatsApp number in international format, digits
-     * only (e.g. "9198XXXXXXXX"). Can also be set via NEXT_PUBLIC_WHATSAPP_NUMBER.
-     * Until set, WhatsApp buttons open the enquiry form instead.
+     * TODO(client): business WhatsApp number. Accepts +91 98XXX XXXXX or 9198XXXXXXXX.
+     * Also: NEXT_PUBLIC_WHATSAPP_NUMBER. WhatsApp CTAs stay hidden until this is set.
      */
     whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
     /** TODO(client): phone number for calls, e.g. "+91 98XXX XXXXX". */
@@ -62,8 +61,8 @@ export const site = {
     instagram: "",
     facebook: "",
     youtube: "",
-    /** TODO(client): WhatsApp community / group invite link (https://chat.whatsapp.com/...). */
-    whatsappCommunity: "",
+    /** TODO(client): WhatsApp community / group invite (https://chat.whatsapp.com/...). Also NEXT_PUBLIC_WHATSAPP_COMMUNITY. */
+    whatsappCommunity: process.env.NEXT_PUBLIC_WHATSAPP_COMMUNITY || "",
   },
 
   booking: {

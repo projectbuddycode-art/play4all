@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useId, useRef, useState } from "react";
 import { enquiryInterests, site, type EnquiryInterest } from "@/config/site";
-import { isWhatsAppConfigured, mailHref, normalizeIndianPhone, whatsappHref } from "@/lib/contact";
+import { isWhatsAppConfigured, mailHref, normalizeIndianPhone, openWhatsApp, whatsappHref } from "@/lib/contact";
 import { useHasMounted } from "@/lib/hooks";
 import { ArrowRight, Check, WhatsApp } from "@/components/ui/icons";
 import { buttonClass } from "@/components/ui/Button";
@@ -121,7 +121,7 @@ export function EnquiryForm({ defaultInterest, idPrefix, autoFocusFirst = false 
     const text = composeMessage(fields);
     const wa = whatsappHref(text);
     if (wa) {
-      window.open(wa, "_blank", "noopener,noreferrer");
+      openWhatsApp(wa);
       setResult({ channel: "whatsapp", href: wa, text });
       return;
     }
@@ -199,7 +199,7 @@ export function EnquiryForm({ defaultInterest, idPrefix, autoFocusFirst = false 
               <a
                 href={result.href}
                 target={result.channel === "whatsapp" ? "_blank" : undefined}
-                rel="noopener noreferrer"
+                rel={result.channel === "whatsapp" ? "noopener noreferrer" : undefined}
                 className={buttonClass(result.channel === "whatsapp" ? "whatsapp" : "primary", "md", "flex-1")}
               >
                 {result.channel === "whatsapp" ? "Open WhatsApp again" : "Open email again"}

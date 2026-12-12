@@ -1,5 +1,5 @@
 import { site, whatsappMessages } from "@/config/site";
-import { isWhatsAppConfigured, mailHref, telHref, whatsappHref } from "@/lib/contact";
+import { isWhatsAppConfigured, mailHref, telHref, WA_LINK_ATTRS, whatsappHref } from "@/lib/contact";
 import { EnquiryForm } from "@/components/enquiry/EnquiryForm";
 import { MaskedLines, Reveal, RevealItem } from "@/components/motion/Reveal";
 import { Clock, Mail, MapPin, Phone, WhatsApp } from "@/components/ui/icons";
@@ -75,7 +75,7 @@ export function Contact() {
               {wa && (
                 <li className="flex items-start gap-4">
                   <WhatsApp className="mt-0.5 shrink-0 text-whatsapp" />
-                  <a href={wa} target="_blank" rel="noopener noreferrer" className="text-white underline-offset-4 hover:underline">
+                  <a href={wa} {...WA_LINK_ATTRS} className="text-white underline-offset-4 hover:underline">
                     Chat with us on WhatsApp
                   </a>
                 </li>

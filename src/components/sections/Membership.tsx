@@ -1,16 +1,15 @@
 "use client";
 
 import { site, whatsappMessages } from "@/config/site";
-import { whatsappHref } from "@/lib/contact";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MaskedLines, Reveal } from "@/components/motion/Reveal";
-import { Button, ButtonLink } from "@/components/ui/Button";
-import { ArrowRight, WhatsApp } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
+import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
+import { ArrowRight } from "@/components/ui/icons";
 
 export function Membership() {
   const enquiry = useEnquiry();
   const { membership } = site;
-  const wa = whatsappHref(whatsappMessages.membership);
   const price = new Intl.NumberFormat("en-IN").format(membership.startingPrice);
 
   return (
@@ -71,11 +70,9 @@ export function Membership() {
               <Button onClick={() => enquiry.open("membership")} icon={<ArrowRight />} className="w-full">
                 Membership enquiry
               </Button>
-              {wa && (
-                <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" variant="outline" className="w-full">
-                  <WhatsApp /> Ask on WhatsApp
-                </ButtonLink>
-              )}
+              <WhatsAppLink message={whatsappMessages.membership} variant="outline" className="w-full">
+                Ask on WhatsApp
+              </WhatsAppLink>
             </div>
           </div>
         </Reveal>
