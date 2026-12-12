@@ -36,10 +36,9 @@ export const site = {
 
   contact: {
     /**
-     * TODO(client): business WhatsApp number. Accepts +91 98XXX XXXXX or 9198XXXXXXXX.
-     * Also: NEXT_PUBLIC_WHATSAPP_NUMBER. WhatsApp CTAs stay hidden until this is set.
+     * Business WhatsApp. Override with NEXT_PUBLIC_WHATSAPP_NUMBER.
      */
-    whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
+    whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "9920773308",
     /** TODO(client): phone number for calls, e.g. "+91 98XXX XXXXX". */
     phone: "",
     /** TODO(client): enquiry email address. */
@@ -61,8 +60,8 @@ export const site = {
     instagram: "",
     facebook: "",
     youtube: "",
-    /** TODO(client): WhatsApp community / group invite (https://chat.whatsapp.com/...). Also NEXT_PUBLIC_WHATSAPP_COMMUNITY. */
-    whatsappCommunity: process.env.NEXT_PUBLIC_WHATSAPP_COMMUNITY || "",
+    /** WhatsApp community invite. Override with NEXT_PUBLIC_WHATSAPP_COMMUNITY. */
+    whatsappCommunity: process.env.NEXT_PUBLIC_WHATSAPP_COMMUNITY || "https://chat.whatsapp.com/HDR4C9bhterHcrn6YhI2We",
   },
 
   booking: {
