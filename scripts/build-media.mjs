@@ -57,6 +57,30 @@ const STILLS = [
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: ["ignore", "pipe", "pipe"] }).toString().trim();
 const fresh = (file) => !force && existsSync(file);
 const mb = (file) => (statSync(file).size / 1024 / 1024).toFixed(2) + " MB";
+const even = (n) => {
+  const v = Math.round(n);
+  return v - (v % 2);
+};
+
+/** Cover the AI sparkle watermark in the bottom-right without touching the originals. */
+function delogoFilter(width, height) {
+  const s = Math.min(width, height);
+  let box = even(s * 0.22);
+  const margin = even(Math.max(10, s * 0.02));
+  let x = even(Math.max(2, width - box - margin));
+  let y = even(Math.max(2, height - box - margin));
+  if (x + box >= width - 1) box = even(width - x - 2);
+  if (y + box >= height - 1) box = Math.min(box, even(height - y - 2));
+  return `delogo=x=${x}:y=${y}:w=${box}:h=${box}:show=0`;
+}
+
+function probeSize(file) {
+  const [w, h] = run("ffprobe", [
+    "-v", "error", "-select_streams", "v:0",
+    "-show_entries", "stream=width,height", "-of", "csv=p=0", file,
+  ]).split(",").map(Number);
+  return { w, h };
+}
 
 for (const dir of [VIDEOS, POSTERS, GALLERY]) mkdirSync(dir, { recursive: true });
 
@@ -71,9 +95,16 @@ for (const v of VIDEO_MAP) {
   }
   const out = join(VIDEOS, `${v.out}.mp4`);
   if (!fresh(out)) {
+    const size = probeSize(src);
+    const croppedH = size.h - (v.cropTop || 0);
+    const vf = [
+      v.cropTop && `crop=iw:ih-${v.cropTop}:0:${v.cropTop}`,
+      delogoFilter(size.w, croppedH),
+      `scale='min(${v.maxWidth},iw)':-2:flags=lanczos`,
+    ].filter(Boolean).join(",");
     run("ffmpeg", [
       "-v", "error", "-y", "-i", src,
-      "-vf", [v.cropTop && `crop=iw:ih-${v.cropTop}:0:${v.cropTop}`, `scale='min(${v.maxWidth},iw)':-2:flags=lanczos`].filter(Boolean).join(","),
+      "-vf", vf,
       "-c:v", "libx264", "-preset", "slow", "-crf", String(v.crf),
       "-profile:v", "high", "-pix_fmt", "yuv420p",
       "-movflags", "+faststart", "-an", out,
