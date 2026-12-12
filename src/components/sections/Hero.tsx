@@ -2,17 +2,19 @@
 
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { site } from "@/config/site";
+import { site, whatsappMessages } from "@/config/site";
+import { whatsappHref } from "@/lib/contact";
 import { scrollToSection } from "@/lib/hooks";
 import { ResponsiveVideo } from "@/components/media/ResponsiveVideo";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { EASE, MaskedLines } from "@/components/motion/Reveal";
-import { Button } from "@/components/ui/Button";
-import { ArrowRight } from "@/components/ui/icons";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { ArrowRight, WhatsApp } from "@/components/ui/icons";
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const enquiry = useEnquiry();
+  const wa = whatsappHref(whatsappMessages.booking);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "-18%"]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
@@ -54,7 +56,7 @@ export function Hero() {
           {site.name} · {site.location.city}
         </motion.p>
 
-        <h1 className="display mt-5 text-[clamp(3.6rem,17.5vw,5.5rem)] md:mt-6 md:text-[clamp(5.5rem,11vw,10.5rem)]">
+        <h1 className="display mt-4 text-[clamp(2.55rem,12.4vw,3.5rem)] md:mt-5 md:text-[clamp(3.75rem,6.6vw,6.5rem)]">
           <MaskedLines
             animateOnMount
             delay={0.3}
@@ -69,7 +71,7 @@ export function Hero() {
         </h1>
 
         <motion.p
-          className="mt-6 max-w-md text-[1.05rem] leading-relaxed text-white/80 md:mt-8 md:text-lg"
+          className="mt-5 max-w-md text-base leading-relaxed text-white/80 md:mt-6 md:text-lg"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: EASE, delay: 0.75 }}
@@ -79,7 +81,7 @@ export function Hero() {
         </motion.p>
 
         <motion.div
-          className="mt-8 flex flex-col gap-3 sm:flex-row md:mt-10"
+          className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:mt-8"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: EASE, delay: 0.9 }}
@@ -90,6 +92,15 @@ export function Hero() {
           <Button variant="outline" onClick={() => enquiry.open("general")}>
             Enquire now
           </Button>
+          {wa ? (
+            <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" variant="whatsapp">
+              <WhatsApp /> WhatsApp
+            </ButtonLink>
+          ) : (
+            <Button variant="whatsapp" onClick={() => enquiry.open("general")}>
+              <WhatsApp /> WhatsApp
+            </Button>
+          )}
         </motion.div>
       </motion.div>
 
