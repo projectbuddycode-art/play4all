@@ -2,13 +2,12 @@
 
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { site, whatsappMessages } from "@/config/site";
+import { site } from "@/config/site";
 import { scrollToSection } from "@/lib/hooks";
 import { ResponsiveVideo } from "@/components/media/ResponsiveVideo";
 import { EASE, MaskedLines } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
-import { EnquireLink } from "@/components/ui/EnquireLink";
-import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
+import { WhatsAppIconButton } from "@/components/ui/EnquireLink";
 import { ArrowRight } from "@/components/ui/icons";
 
 export function Hero() {
@@ -79,7 +78,7 @@ export function Hero() {
         </motion.p>
 
         <motion.div
-          className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:mt-8"
+          className="mt-7 flex flex-wrap items-center gap-3 md:mt-8"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: EASE, delay: 0.9 }}
@@ -87,10 +86,7 @@ export function Hero() {
           <Button onClick={() => scrollToSection("sports")} icon={<ArrowRight />}>
             Explore the arena
           </Button>
-          <EnquireLink interest="general" variant="outline">
-            Enquire now
-          </EnquireLink>
-          <WhatsAppLink message={whatsappMessages.booking}>WhatsApp</WhatsAppLink>
+          <WhatsAppIconButton className="size-14" iconSize={26} />
         </motion.div>
       </motion.div>
 
