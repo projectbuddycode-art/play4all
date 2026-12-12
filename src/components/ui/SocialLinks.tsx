@@ -1,6 +1,5 @@
 import { site } from "@/config/site";
 import { Facebook, Instagram, YouTube } from "./icons";
-import { PlaceholderHint } from "./PlaceholderHint";
 
 const NETWORKS = [
   { key: "instagram", label: "Instagram", Icon: Instagram },
@@ -10,7 +9,7 @@ const NETWORKS = [
 
 export function SocialLinks({ className = "" }: { className?: string }) {
   const links = NETWORKS.filter((n) => site.social[n.key]);
-  if (!links.length) return <PlaceholderHint>Add social media links</PlaceholderHint>;
+  if (!links.length) return null;
   return (
     <ul className={`flex items-center gap-2 ${className}`}>
       {links.map(({ key, label, Icon }) => (

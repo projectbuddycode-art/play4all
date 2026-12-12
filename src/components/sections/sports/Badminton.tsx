@@ -67,7 +67,7 @@ export function Badminton() {
 
       <div className="shell relative pt-32 pb-20 md:pb-24 lg:pb-32">
         <SportChapter index="01" name="Badminton" />
-        <h2 id="badminton-title" className="display mt-6 text-[clamp(4.2rem,22vw,7rem)] md:text-[clamp(7rem,13vw,12.5rem)]">
+        <h2 id="badminton-title" className="display mt-6 text-[clamp(3rem,15vw,5.25rem)] md:text-[clamp(5.5rem,10vw,9rem)]">
           <MaskedLines lines={["Own the", <>court<span className="text-ember">.</span></>]} />
         </h2>
         <Reveal delay={0.2} className="mt-6 max-w-md md:mt-8">

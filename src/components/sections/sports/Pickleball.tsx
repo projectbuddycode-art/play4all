@@ -30,7 +30,7 @@ export function Pickleball() {
       <div className="shell relative grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-5 lg:pr-6">
           <SportChapter index="02" name="Pickleball" />
-          <h2 id="pickleball-title" className="display mt-6 text-[clamp(4.2rem,21vw,7rem)] lg:text-[clamp(6rem,8.4vw,9rem)]">
+          <h2 id="pickleball-title" className="display mt-6 text-[clamp(3rem,15vw,5.25rem)] lg:text-[clamp(5.25rem,7.4vw,8rem)]">
             <MaskedLines lines={["Find your", <>rally<span className="text-ember">.</span></>]} />
           </h2>
 
@@ -44,7 +44,7 @@ export function Pickleball() {
                 transition={{ duration: 0.8, ease: EASE, delay: 0.15 + i * 0.1 }}
                 className="flex items-center gap-4 text-lg text-white/85 md:text-xl"
               >
-                <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-[#e9f542] shadow-[0_0_18px_rgb(233_245_66/0.6)]" />
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-ember" />
                 {line}
               </motion.li>
             ))}

@@ -19,10 +19,10 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
 
   /**
-   * While true, missing details render as small dashed "placeholder" tags so
-   * the client can see what still needs to be supplied. Set to false at launch.
+   * Staging only. When true, missing details can render as dashed tags.
+   * Must stay false on the public website.
    */
-  showPlaceholderHints: true,
+  showPlaceholderHints: false,
 
   location: {
     city: "Bengaluru",

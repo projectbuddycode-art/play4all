@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { EnquiryInterest } from "@/config/site";
 import { useFocusTrap, useScrollLock } from "@/lib/hooks";
 import { Close } from "@/components/ui/icons";
@@ -12,8 +12,12 @@ type Props = { isOpen: boolean; interest: EnquiryInterest; onClose: () => void }
 
 export function EnquiryModal({ isOpen, interest, onClose }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const [finePointer, setFinePointer] = useState(false);
   useScrollLock(isOpen);
   useFocusTrap(panelRef, isOpen, onClose);
+  useEffect(() => {
+    setFinePointer(window.matchMedia("(pointer: fine)").matches);
+  }, []);
 
   return (
     <AnimatePresence>
@@ -61,7 +65,7 @@ export function EnquiryModal({ isOpen, interest, onClose }: Props) {
               <EnquiryForm
                 defaultInterest={interest}
                 idPrefix="modal"
-                autoFocusFirst={window.matchMedia("(pointer: fine)").matches}
+                autoFocusFirst={finePointer}
               />
             </div>
           </motion.div>

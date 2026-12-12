@@ -1,9 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { enquiryInterests, site, type EnquiryInterest } from "@/config/site";
 import { isWhatsAppConfigured, mailHref, normalizeIndianPhone, whatsappHref } from "@/lib/contact";
+import { useHasMounted } from "@/lib/hooks";
 import { ArrowRight, Check, WhatsApp } from "@/components/ui/icons";
 import { buttonClass } from "@/components/ui/Button";
 import { EASE } from "@/components/motion/Reveal";
@@ -71,7 +72,7 @@ function composeMessage(f: Fields) {
 }
 
 const inputClass =
-  "block w-full rounded-xl border border-white/12 bg-ink/60 px-4 h-13 text-base text-white placeholder:text-white/35 transition-colors outline-none hover:border-white/25 focus:border-ember focus:ring-2 focus:ring-ember/25 aria-[invalid=true]:border-red-400/80";
+  "block w-full rounded-xl border border-white/12 bg-ink/60 px-4 min-h-12 text-base text-white placeholder:text-white/35 transition-colors outline-none hover:border-white/25 focus:border-ember focus:ring-2 focus:ring-ember/25 aria-[invalid=true]:border-red-400/80";
 
 const labelClass = "mb-2 block text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-mist";
 
@@ -93,8 +94,8 @@ export function EnquiryForm({ defaultInterest, idPrefix, autoFocusFirst = false 
   const [touched, setTouched] = useState(false);
   const [result, setResult] = useState<null | { channel: "whatsapp" | "email" | "setup"; href: string | null; text: string }>(null);
   const [copied, setCopied] = useState(false);
-
-  const min = useMemo(todayISO, []);
+  const mounted = useHasMounted();
+  const min = mounted ? todayISO() : undefined;
 
   const update = <K extends keyof Fields>(key: K, value: Fields[K]) => {
     const next = { ...fields, [key]: value };
@@ -166,12 +167,11 @@ export function EnquiryForm({ defaultInterest, idPrefix, autoFocusFirst = false 
           className="py-2"
         >
           {result.channel === "setup" ? (
-            <div className="rounded-2xl border border-dashed border-ember/50 bg-ember/5 p-5">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-ember">Setup required</p>
+            <div className="rounded-2xl border border-white/10 bg-ink/50 p-5">
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-ember">Copy and send</p>
               <p className="mt-3 text-[0.95rem] leading-relaxed text-white/85">
-                Your enquiry is ready, but the arena&rsquo;s WhatsApp number hasn&rsquo;t been added to the website yet.
-                Add it in <code className="rounded bg-white/10 px-1.5 py-0.5 text-[0.8rem]">src/config/site.ts</code> and
-                this button will open WhatsApp with the message below.
+                Your enquiry is ready. Copy the message below and send it to Play4All Arena on WhatsApp, or we&rsquo;ll
+                get back to you as soon as the team is in touch.
               </p>
             </div>
           ) : (

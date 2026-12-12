@@ -55,14 +55,10 @@ export function SiteFooter() {
             <Button onClick={() => enquiry.open("membership")} icon={<ArrowRight />}>
               Membership enquiry
             </Button>
-            {wa ? (
+            {wa && (
               <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" variant="outline">
                 <WhatsApp /> WhatsApp
               </ButtonLink>
-            ) : (
-              <Button variant="outline" onClick={() => enquiry.open("general")}>
-                <WhatsApp /> WhatsApp
-              </Button>
             )}
           </div>
         </div>
@@ -116,9 +112,7 @@ export function SiteFooter() {
                 </a>
               </li>
             </ul>
-            <div className="mt-6">
-              <SocialLinks />
-            </div>
+            <SocialLinks className="mt-6" />
           </div>
         </div>
 

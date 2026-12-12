@@ -11,7 +11,6 @@ import { MaskedLines, Reveal } from "@/components/motion/Reveal";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { WhatsApp } from "@/components/ui/icons";
-import { PlaceholderHint } from "@/components/ui/PlaceholderHint";
 
 const POINTS = [
   { title: "Play", text: "Find partners for your next game, whatever your level." },
@@ -35,7 +34,7 @@ export function Community() {
           <Reveal>
             <p className="eyebrow">Community</p>
           </Reveal>
-          <h2 id="community-title" className="display mt-6 text-[clamp(3.8rem,18.5vw,6.5rem)] lg:text-[clamp(6rem,8.5vw,9.5rem)]">
+          <h2 id="community-title" className="display mt-6 text-[clamp(2.8rem,13.5vw,4.75rem)] lg:text-[clamp(5rem,7.2vw,8rem)]">
             <MaskedLines lines={["More than", <>a game<span className="text-ember">.</span></>]} />
           </h2>
           <Reveal delay={0.15}>
@@ -59,19 +58,11 @@ export function Community() {
                 <WhatsApp /> Join on WhatsApp
               </ButtonLink>
             ) : (
-              <Button variant="whatsapp" onClick={() => enquiry.open("general")} className="w-full sm:w-auto">
-                <WhatsApp /> Join on WhatsApp
+              <Button onClick={() => enquiry.open("general")} className="w-full sm:w-auto">
+                Enquire to join
               </Button>
             )}
-            {!site.social.whatsappCommunity && (
-              <div>
-                <PlaceholderHint>Add WhatsApp community invite link</PlaceholderHint>
-              </div>
-            )}
-            <div className="flex flex-wrap items-center gap-4">
-              <p className="text-sm font-medium uppercase tracking-[0.18em] text-white/50">Follow the arena</p>
-              <SocialLinks />
-            </div>
+            <SocialLinks />
           </Reveal>
         </div>
 
@@ -82,7 +73,7 @@ export function Community() {
               alt={communityStills.highFive.alt}
               fill
               sizes="(min-width: 1024px) 25vw, 50vw"
-              className="object-cover"
+              className="object-cover transition-transform duration-[1.2s] ease-out-expo hover:scale-[1.05]"
             />
           </motion.figure>
           <motion.div style={{ y: yB }} className="space-y-3 sm:space-y-5">

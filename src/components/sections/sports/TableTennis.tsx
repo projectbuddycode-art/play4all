@@ -24,7 +24,7 @@ export function TableTennis() {
             <SportChapter index="03" name="Table Tennis" />
             <h2
               id="table-tennis-title"
-              className="display mt-6 flex flex-col text-[clamp(4.2rem,21vw,7rem)] md:flex-row md:flex-wrap md:gap-x-[0.22em] md:text-[clamp(5rem,10vw,10rem)]"
+              className="display mt-6 flex flex-col text-[clamp(3rem,15vw,5.25rem)] md:flex-row md:flex-wrap md:gap-x-[0.22em] md:text-[clamp(4.5rem,8.5vw,8rem)]"
             >
               {WORDS.map((word, i) => (
                 <span key={word} className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">

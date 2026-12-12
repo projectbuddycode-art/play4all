@@ -92,14 +92,10 @@ export function Hero() {
           <Button variant="outline" onClick={() => enquiry.open("general")}>
             Enquire now
           </Button>
-          {wa ? (
+          {wa && (
             <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" variant="whatsapp">
               <WhatsApp /> WhatsApp
             </ButtonLink>
-          ) : (
-            <Button variant="whatsapp" onClick={() => enquiry.open("general")}>
-              <WhatsApp /> WhatsApp
-            </Button>
           )}
         </motion.div>
       </motion.div>

@@ -1,13 +1,17 @@
 import { site, whatsappMessages } from "@/config/site";
-import { mailHref, telHref, whatsappHref } from "@/lib/contact";
+import { isWhatsAppConfigured, mailHref, telHref, whatsappHref } from "@/lib/contact";
 import { EnquiryForm } from "@/components/enquiry/EnquiryForm";
 import { MaskedLines, Reveal, RevealItem } from "@/components/motion/Reveal";
 import { Clock, Mail, MapPin, Phone, WhatsApp } from "@/components/ui/icons";
-import { PlaceholderHint } from "@/components/ui/PlaceholderHint";
 
 const STEPS = [
   { title: "Tell us your game", text: "Court booking, membership or coaching — choose what you're after." },
-  { title: "Send your enquiry", text: "It goes straight to our team on WhatsApp, pre-filled with your details." },
+  {
+    title: "Send your enquiry",
+    text: isWhatsAppConfigured
+      ? "It goes straight to our team on WhatsApp, pre-filled with your details."
+      : "Share a few details and our team will reply with availability and next steps.",
+  },
   { title: "Get on court", text: "We reply with availability and next steps. Then it's game on." },
 ];
 
@@ -26,7 +30,7 @@ export function Contact() {
           <Reveal>
             <p className="eyebrow">Enquire</p>
           </Reveal>
-          <h2 id="contact-title" className="display mt-6 text-[clamp(3.6rem,17vw,5.5rem)] lg:text-[clamp(5rem,7vw,7.5rem)]">
+          <h2 id="contact-title" className="display mt-6 text-[clamp(2.7rem,13vw,4.5rem)] lg:text-[clamp(4.5rem,6.4vw,7rem)]">
             <MaskedLines
               lines={[
                 "Let's get you",
@@ -60,51 +64,44 @@ export function Contact() {
             <ul className="mt-12 space-y-4 border-t border-white/10 pt-8 text-[0.98rem]">
               <li className="flex items-start gap-4">
                 <MapPin className="mt-0.5 shrink-0 text-ember" />
-                <div className="space-y-2">
-                  {location.mapsUrl ? (
-                    <a href={location.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-white underline-offset-4 hover:underline">
-                      {address}
-                    </a>
-                  ) : (
-                    <p className="text-white">{address}</p>
-                  )}
-                  {!location.streetAddress && <PlaceholderHint>Add full address &amp; map link</PlaceholderHint>}
-                </div>
+                {location.mapsUrl ? (
+                  <a href={location.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-white underline-offset-4 hover:underline">
+                    {address}
+                  </a>
+                ) : (
+                  <p className="text-white">{address}</p>
+                )}
               </li>
-              <li className="flex items-start gap-4">
-                <WhatsApp className="mt-0.5 shrink-0 text-whatsapp" />
-                {wa ? (
+              {wa && (
+                <li className="flex items-start gap-4">
+                  <WhatsApp className="mt-0.5 shrink-0 text-whatsapp" />
                   <a href={wa} target="_blank" rel="noopener noreferrer" className="text-white underline-offset-4 hover:underline">
                     Chat with us on WhatsApp
                   </a>
-                ) : (
-                  <PlaceholderHint>Add WhatsApp business number</PlaceholderHint>
-                )}
-              </li>
-              <li className="flex items-start gap-4">
-                <Phone className="mt-0.5 shrink-0 text-ember" />
-                {tel ? (
+                </li>
+              )}
+              {tel && (
+                <li className="flex items-start gap-4">
+                  <Phone className="mt-0.5 shrink-0 text-ember" />
                   <a href={tel} className="text-white underline-offset-4 hover:underline">
                     {contact.phone}
                   </a>
-                ) : (
-                  <PlaceholderHint>Add phone number</PlaceholderHint>
-                )}
-              </li>
-              <li className="flex items-start gap-4">
-                <Mail className="mt-0.5 shrink-0 text-ember" />
-                {mail ? (
+                </li>
+              )}
+              {mail && (
+                <li className="flex items-start gap-4">
+                  <Mail className="mt-0.5 shrink-0 text-ember" />
                   <a href={mail} className="text-white underline-offset-4 hover:underline">
                     {contact.email}
                   </a>
-                ) : (
-                  <PlaceholderHint>Add email address</PlaceholderHint>
-                )}
-              </li>
-              <li className="flex items-start gap-4">
-                <Clock className="mt-0.5 shrink-0 text-ember" />
-                {contact.hours ? <p className="text-white">{contact.hours}</p> : <PlaceholderHint>Add opening hours</PlaceholderHint>}
-              </li>
+                </li>
+              )}
+              {contact.hours && (
+                <li className="flex items-start gap-4">
+                  <Clock className="mt-0.5 shrink-0 text-ember" />
+                  <p className="text-white">{contact.hours}</p>
+                </li>
+              )}
             </ul>
           </Reveal>
         </div>

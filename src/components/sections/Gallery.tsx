@@ -67,10 +67,10 @@ export function Gallery() {
                   sizes="(min-width: 1024px) 50vw, 100vw"
                   className="object-cover transition-transform duration-[1.2s] ease-out-expo group-hover:scale-[1.06]"
                 />
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100" />
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-70 transition-opacity duration-500 vwide:opacity-0 vwide:group-hover:opacity-100 vwide:group-focus-visible:opacity-100" />
                 <span
                   aria-hidden
-                  className="absolute right-3 bottom-3 grid size-10 scale-90 place-items-center rounded-full bg-white/90 text-ink opacity-0 transition-all duration-500 ease-out-expo group-hover:scale-100 group-hover:opacity-100"
+                  className="absolute right-3 bottom-3 grid size-10 place-items-center rounded-full bg-white/90 text-ink opacity-90 shadow-lg transition-all duration-500 ease-out-expo vwide:scale-90 vwide:opacity-0 vwide:group-hover:scale-100 vwide:group-hover:opacity-100"
                 >
                   <Expand width={16} height={16} />
                 </span>

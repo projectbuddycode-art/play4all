@@ -35,7 +35,7 @@ export function SportsIntro() {
             <Reveal>
               <p className="eyebrow">The sports</p>
             </Reveal>
-            <h2 id="sports-title" className="display mt-6 text-[clamp(3rem,13vw,4.5rem)] lg:text-[5.5rem]">
+            <h2 id="sports-title" className="display mt-6 text-[clamp(2.6rem,12vw,4.25rem)] lg:text-[5.25rem]">
               <MaskedLines lines={["Three sports.", <span key="a" className="text-ember">One arena.</span>]} />
             </h2>
           </div>
@@ -69,7 +69,7 @@ export function SportsIntro() {
                 <span className="self-start pt-2 text-xs font-medium tabular-nums text-white/40 md:self-center md:pt-0 md:text-sm">
                   0{i + 1}
                 </span>
-                <span className="display text-[2.6rem] transition-colors duration-300 group-hover:text-ember md:text-6xl lg:text-7xl">
+                <span className="display text-[2.15rem] tracking-tight transition-colors duration-300 group-hover:text-ember sm:text-[2.5rem] md:text-5xl lg:text-6xl">
                   {sport.name}
                 </span>
                 <span className="col-start-2 row-start-2 text-[0.95rem] text-mist md:col-start-3 md:row-start-1 md:text-base">

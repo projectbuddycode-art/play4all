@@ -8,7 +8,6 @@ import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { EASE, MaskedLines, Reveal } from "@/components/motion/Reveal";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ArrowRight, Clock, WhatsApp } from "@/components/ui/icons";
-import { PlaceholderHint } from "@/components/ui/PlaceholderHint";
 
 const PILLARS = [
   { title: "Personal coaching", text: "Attention on your grip, footwork and shot selection, session by session." },
@@ -49,7 +48,7 @@ export function Academy() {
               {academy.name}
             </p>
           </Reveal>
-          <h2 id="academy-title" className="display mt-6 text-[clamp(3.9rem,19vw,6.5rem)] md:text-[clamp(6.5rem,11vw,11rem)]">
+          <h2 id="academy-title" className="display mt-6 text-[clamp(2.9rem,14.5vw,5rem)] md:text-[clamp(5.25rem,9vw,8.5rem)]">
             <MaskedLines lines={["Built through", <>practice<span className="text-ember">.</span></>]} />
           </h2>
           <Reveal delay={0.2} className="mt-6 max-w-xl md:mt-8">
@@ -86,7 +85,7 @@ export function Academy() {
                 <div className="flex items-baseline gap-4">
                   <span className="text-xs font-semibold tabular-nums text-ember">0{i + 1}</span>
                   <div>
-                    <h3 className="display text-[1.9rem] transition-colors group-hover:text-ember">{p.title}</h3>
+                    <h3 className="display text-[1.65rem] tracking-tight transition-colors group-hover:text-ember sm:text-[1.85rem]">{p.title}</h3>
                     <p className="mt-2 text-[0.95rem] leading-relaxed text-mist">{p.text}</p>
                   </div>
                 </div>
@@ -104,10 +103,9 @@ export function Academy() {
                 <h3 className="display mt-4 text-5xl md:text-6xl">Pick your session.</h3>
               </div>
               {!academy.scheduleConfirmed && (
-                <div className="flex flex-col items-start gap-3 md:items-end">
-                  <p className="text-sm text-white/55">Timings may change — please confirm when you enquire.</p>
-                  <PlaceholderHint>Client to confirm batch timings</PlaceholderHint>
-                </div>
+                <p className="max-w-xs text-sm leading-relaxed text-white/55 md:text-right">
+                  Timings may change — please confirm when you enquire.
+                </p>
               )}
             </div>
             <ul className="grid divide-y divide-white/10 md:grid-cols-2 md:divide-y-0 lg:grid-cols-4">
@@ -143,14 +141,10 @@ export function Academy() {
           <Button onClick={() => enquiry.open("academy")} icon={<ArrowRight />}>
             Enquire for coaching
           </Button>
-          {wa ? (
+          {wa && (
             <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" variant="outline">
               <WhatsApp /> Ask about coaching
             </ButtonLink>
-          ) : (
-            <Button variant="outline" onClick={() => enquiry.open("academy")}>
-              <WhatsApp /> Ask about coaching
-            </Button>
           )}
         </Reveal>
       </div>

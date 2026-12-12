@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+
+/** False during SSR and the first client render, then true. */
+export function useHasMounted() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return mounted;
+}
 
 /** `null` during SSR / hydration, then the live match result. */
 export function useMediaQuery(query: string): boolean | null {

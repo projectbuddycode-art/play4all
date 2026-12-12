@@ -1,9 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { navItems, site, whatsappMessages, type NavId } from "@/config/site";
-import { scrollToSection, useFocusTrap, useScrollLock } from "@/lib/hooks";
+import { scrollToSection, useFocusTrap, useHasMounted, useScrollLock } from "@/lib/hooks";
 import { whatsappHref } from "@/lib/contact";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { Logo } from "@/components/ui/Logo";
@@ -29,8 +29,11 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState<NavId>("home");
+  const mounted = useHasMounted();
   const enquiry = useEnquiry();
   const menuRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll();
+  const progress = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -105,13 +108,16 @@ export function SiteHeader() {
                     }`}
                   >
                     {item.label}
-                    {active === item.id && (
-                      <motion.span
-                        layoutId="nav-active"
-                        className="absolute inset-x-3 -bottom-0.5 h-0.5 bg-ember xl:inset-x-4"
-                        transition={{ duration: 0.5, ease: EASE }}
-                      />
-                    )}
+                    {active === item.id &&
+                      (mounted ? (
+                        <motion.span
+                          layoutId="nav-active"
+                          className="absolute inset-x-3 -bottom-0.5 h-0.5 bg-ember xl:inset-x-4"
+                          transition={{ duration: 0.5, ease: EASE }}
+                        />
+                      ) : (
+                        <span className="absolute inset-x-3 -bottom-0.5 h-0.5 bg-ember xl:inset-x-4" />
+                      ))}
                   </a>
                 </li>
               ))}
@@ -149,6 +155,11 @@ export function SiteHeader() {
             </button>
           </div>
         </div>
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-ember"
+          style={{ scaleX: progress }}
+        />
       </header>
 
       <AnimatePresence>
@@ -210,21 +221,10 @@ export function SiteHeader() {
               >
                 Enquire now <ArrowUpRight />
               </button>
-              {wa ? (
+              {wa && (
                 <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "lg", "w-full")}>
                   <WhatsApp /> WhatsApp us
                 </a>
-              ) : (
-                <button
-                  type="button"
-                    onClick={() => {
-                    setMenuOpen(false);
-                    enquiry.open("general");
-                  }}
-                  className={buttonClass("outline", "lg", "w-full")}
-                >
-                  <WhatsApp /> WhatsApp enquiry
-                </button>
               )}
               <p className="flex items-center justify-center gap-2 pt-2 text-xs uppercase tracking-[0.2em] text-white/45">
                 <MapPin width={14} height={14} /> {site.location.city}, {site.location.region}

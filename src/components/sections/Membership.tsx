@@ -6,7 +6,6 @@ import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MaskedLines, Reveal } from "@/components/motion/Reveal";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ArrowRight, WhatsApp } from "@/components/ui/icons";
-import { PlaceholderHint } from "@/components/ui/PlaceholderHint";
 
 export function Membership() {
   const enquiry = useEnquiry();
@@ -34,7 +33,7 @@ export function Membership() {
           <Reveal>
             <p className="eyebrow">Membership</p>
           </Reveal>
-          <h2 id="membership-title" className="display mt-6 text-[clamp(3.6rem,17vw,6rem)] lg:text-[clamp(6rem,8.5vw,9.5rem)]">
+          <h2 id="membership-title" className="display mt-6 text-[clamp(2.8rem,13vw,4.75rem)] lg:text-[clamp(5rem,7.2vw,8rem)]">
             <MaskedLines lines={["Your game", <>starts here<span className="text-ember">.</span></>]} />
           </h2>
           <Reveal delay={0.15} className="mt-8 max-w-xl space-y-4">
@@ -63,7 +62,6 @@ export function Membership() {
                     enquire.
                   </p>
                 )}
-                {!membership.priceConfirmed && <PlaceholderHint className="mt-4">Client to confirm ₹699 offer</PlaceholderHint>}
               </>
             ) : (
               <p className="display text-5xl">Plans for every kind of player.</p>
@@ -73,14 +71,10 @@ export function Membership() {
               <Button onClick={() => enquiry.open("membership")} icon={<ArrowRight />} className="w-full">
                 Membership enquiry
               </Button>
-              {wa ? (
+              {wa && (
                 <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" variant="outline" className="w-full">
                   <WhatsApp /> Ask on WhatsApp
                 </ButtonLink>
-              ) : (
-                <Button variant="outline" onClick={() => enquiry.open("membership")} className="w-full">
-                  <WhatsApp /> Ask on WhatsApp
-                </Button>
               )}
             </div>
           </div>
