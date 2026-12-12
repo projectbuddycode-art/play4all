@@ -4,9 +4,11 @@ import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion"
 import { useCallback, useEffect, useRef, useState } from "react";
 import { navItems, site, type NavId } from "@/config/site";
 import { scrollToSection, useFocusTrap, useHasMounted, useScrollLock } from "@/lib/hooks";
+import { enquireHref, WA_LINK_ATTRS } from "@/lib/contact";
+import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { Logo } from "@/components/ui/Logo";
-import { EnquireLink, WhatsAppIconButton } from "@/components/ui/EnquireLink";
-import { MapPin } from "@/components/ui/icons";
+import { buttonClass } from "@/components/ui/Button";
+import { MapPin, WhatsApp } from "@/components/ui/icons";
 import { EASE } from "@/components/motion/Reveal";
 
 /** Page sections → the nav item they belong to. */
@@ -28,6 +30,7 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState<NavId>("home");
   const mounted = useHasMounted();
+  const enquiry = useEnquiry();
   const menuRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll();
   const progress = useTransform(scrollYProgress, [0, 1], [0, 1]);
@@ -70,7 +73,15 @@ export function SiteHeader() {
     }
   };
 
+  const enquire = enquireHref("general");
   const solid = scrolled || menuOpen;
+  const waCta = (
+    <>
+      <WhatsApp />
+      <span className="hidden xl:inline">Connect us on WhatsApp</span>
+      <span className="xl:hidden">WhatsApp</span>
+    </>
+  );
 
   return (
     <>
@@ -121,7 +132,19 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <WhatsAppIconButton className="size-11" iconSize={22} />
+            {enquire ? (
+              <a href={enquire} {...WA_LINK_ATTRS} className={buttonClass("whatsapp", "md", "h-11 max-sm:hidden px-4")}>
+                {waCta}
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => enquiry.open("general")}
+                className={buttonClass("whatsapp", "md", "h-11 max-sm:hidden px-4")}
+              >
+                {waCta}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
@@ -201,11 +224,27 @@ export function SiteHeader() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: EASE, delay: 0.45 }}
             >
-              <div onClick={() => setMenuOpen(false)}>
-                <EnquireLink interest="general" variant="whatsapp" className="w-full">
-                  Chat on WhatsApp
-                </EnquireLink>
-              </div>
+              {enquire ? (
+                <a
+                  href={enquire}
+                  {...WA_LINK_ATTRS}
+                  onClick={() => setMenuOpen(false)}
+                  className={buttonClass("whatsapp", "lg", "w-full")}
+                >
+                  <WhatsApp /> Connect us on WhatsApp
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    enquiry.open("general");
+                  }}
+                  className={buttonClass("whatsapp", "lg", "w-full")}
+                >
+                  <WhatsApp /> Connect us on WhatsApp
+                </button>
+              )}
               <p className="flex items-center justify-center gap-2 pt-2 text-xs uppercase tracking-[0.2em] text-white/45">
                 <MapPin width={14} height={14} /> {site.location.city}, {site.location.region}
               </p>
