@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion"
 import { useCallback, useEffect, useRef, useState } from "react";
 import { navItems, site, whatsappMessages, type NavId } from "@/config/site";
 import { scrollToSection, useFocusTrap, useHasMounted, useScrollLock } from "@/lib/hooks";
-import { WA_LINK_ATTRS, whatsappHref } from "@/lib/contact";
+import { enquireHref, WA_LINK_ATTRS, whatsappHref } from "@/lib/contact";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { Logo } from "@/components/ui/Logo";
 import { buttonClass } from "@/components/ui/Button";
@@ -74,6 +74,7 @@ export function SiteHeader() {
   };
 
   const wa = whatsappHref(whatsappMessages.booking);
+  const enquire = enquireHref("general");
   const solid = scrolled || menuOpen;
 
   return (
@@ -125,13 +126,19 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => enquiry.open("general")}
-              className={buttonClass("primary", "md", "h-11 max-sm:hidden")}
-            >
-              Enquire now
-            </button>
+            {enquire ? (
+              <a href={enquire} {...WA_LINK_ATTRS} className={buttonClass("primary", "md", "h-11 max-sm:hidden")}>
+                Enquire now
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => enquiry.open("general")}
+                className={buttonClass("primary", "md", "h-11 max-sm:hidden")}
+              >
+                Enquire now
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
@@ -211,16 +218,27 @@ export function SiteHeader() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: EASE, delay: 0.45 }}
             >
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  enquiry.open("general");
-                }}
-                className={buttonClass("primary", "lg", "w-full")}
-              >
-                Enquire now <ArrowUpRight />
-              </button>
+              {enquire ? (
+                <a
+                  href={enquire}
+                  {...WA_LINK_ATTRS}
+                  onClick={() => setMenuOpen(false)}
+                  className={buttonClass("primary", "lg", "w-full")}
+                >
+                  Enquire now <ArrowUpRight />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    enquiry.open("general");
+                  }}
+                  className={buttonClass("primary", "lg", "w-full")}
+                >
+                  Enquire now <ArrowUpRight />
+                </button>
+              )}
               {wa && (
                 <a href={wa} {...WA_LINK_ATTRS} className={buttonClass("outline", "lg", "w-full")}>
                   <WhatsApp /> WhatsApp us

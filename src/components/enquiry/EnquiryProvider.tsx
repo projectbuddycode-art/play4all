@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import type { EnquiryInterest } from "@/config/site";
+import { enquireHref, openWhatsApp } from "@/lib/contact";
 import { EnquiryModal } from "./EnquiryModal";
 
 type EnquiryContextValue = {
@@ -19,6 +20,11 @@ export function EnquiryProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState(0);
 
   const open = useCallback((next: EnquiryInterest = "general") => {
+    const href = enquireHref(next);
+    if (href) {
+      openWhatsApp(href);
+      return;
+    }
     setInterest(next);
     setSession((s) => s + 1);
     setIsOpen(true);

@@ -5,15 +5,14 @@ import { useRef } from "react";
 import { site, whatsappMessages } from "@/config/site";
 import { scrollToSection } from "@/lib/hooks";
 import { ResponsiveVideo } from "@/components/media/ResponsiveVideo";
-import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { EASE, MaskedLines } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
+import { EnquireLink } from "@/components/ui/EnquireLink";
 import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
 import { ArrowRight } from "@/components/ui/icons";
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
-  const enquiry = useEnquiry();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "-18%"]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
@@ -88,9 +87,9 @@ export function Hero() {
           <Button onClick={() => scrollToSection("sports")} icon={<ArrowRight />}>
             Explore the arena
           </Button>
-          <Button variant="outline" onClick={() => enquiry.open("general")}>
+          <EnquireLink interest="general" variant="outline">
             Enquire now
-          </Button>
+          </EnquireLink>
           <WhatsAppLink message={whatsappMessages.booking}>WhatsApp</WhatsAppLink>
         </motion.div>
       </motion.div>

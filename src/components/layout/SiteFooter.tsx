@@ -3,12 +3,11 @@
 import { site, whatsappMessages } from "@/config/site";
 import { mailHref, telHref } from "@/lib/contact";
 import { scrollToSection } from "@/lib/hooks";
-import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { Logo } from "@/components/ui/Logo";
-import { Button } from "@/components/ui/Button";
+import { EnquireLink } from "@/components/ui/EnquireLink";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
-import { ArrowRight, ArrowUpRight } from "@/components/ui/icons";
+import { ArrowUpRight } from "@/components/ui/icons";
 
 const COLUMNS = [
   {
@@ -31,7 +30,6 @@ const COLUMNS = [
 ];
 
 export function SiteFooter() {
-  const enquiry = useEnquiry();
   const tel = telHref();
   const mail = mailHref();
   const year = new Date().getFullYear();
@@ -52,9 +50,7 @@ export function SiteFooter() {
             <p className="mt-5 max-w-md text-lg text-mist">Membership, court bookings and coaching — one message away.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button onClick={() => enquiry.open("membership")} icon={<ArrowRight />}>
-              Membership enquiry
-            </Button>
+            <EnquireLink interest="membership">Membership enquiry</EnquireLink>
             <WhatsAppLink message={whatsappMessages.general} variant="outline">
               WhatsApp
             </WhatsAppLink>

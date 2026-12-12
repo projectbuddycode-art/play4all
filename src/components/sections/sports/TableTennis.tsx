@@ -2,16 +2,13 @@
 
 import { motion } from "framer-motion";
 import { ResponsiveVideo } from "@/components/media/ResponsiveVideo";
-import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { EASE, Reveal } from "@/components/motion/Reveal";
-import { Button } from "@/components/ui/Button";
-import { ArrowRight } from "@/components/ui/icons";
+import { EnquireLink } from "@/components/ui/EnquireLink";
 import { SportChapter } from "./SportChapter";
 
 const WORDS = ["React.", "Play.", "Repeat."];
 
 export function TableTennis() {
-  const enquiry = useEnquiry();
   return (
     <section
       id="table-tennis"
@@ -73,9 +70,9 @@ export function TableTennis() {
           </p>
         </Reveal>
         <Reveal delay={0.1}>
-          <Button onClick={() => enquiry.open("table-tennis")} icon={<ArrowRight />} className="w-full sm:w-auto">
+          <EnquireLink interest="table-tennis" className="w-full sm:w-auto">
             Enquire about table tennis
-          </Button>
+          </EnquireLink>
         </Reveal>
       </div>
     </section>

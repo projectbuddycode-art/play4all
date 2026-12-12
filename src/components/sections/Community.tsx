@@ -5,9 +5,8 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { communityStills } from "@/lib/media";
 import { communityHref } from "@/lib/contact";
-import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
+import { whatsappMessages } from "@/config/site";
 import { MaskedLines, Reveal } from "@/components/motion/Reveal";
-import { Button } from "@/components/ui/Button";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
 
@@ -18,7 +17,6 @@ const POINTS = [
 ];
 
 export function Community() {
-  const enquiry = useEnquiry();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const yA = useTransform(scrollYProgress, [0, 1], ["6%", "-6%"]);
@@ -52,15 +50,9 @@ export function Community() {
           </dl>
 
           <Reveal delay={0.2} className="mt-10 space-y-6">
-            {communityLink ? (
-              <WhatsAppLink href={communityLink} className="w-full sm:w-auto">
-                Join on WhatsApp
-              </WhatsAppLink>
-            ) : (
-              <Button onClick={() => enquiry.open("general")} className="w-full sm:w-auto">
-                Enquire to join
-              </Button>
-            )}
+            <WhatsAppLink href={communityLink} message={whatsappMessages.community} className="w-full sm:w-auto">
+              Join on WhatsApp
+            </WhatsAppLink>
             <SocialLinks />
           </Reveal>
         </div>

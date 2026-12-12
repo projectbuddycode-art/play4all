@@ -3,16 +3,13 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { ResponsiveVideo } from "@/components/media/ResponsiveVideo";
-import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { EASE, MaskedLines, Reveal } from "@/components/motion/Reveal";
-import { Button } from "@/components/ui/Button";
-import { ArrowRight } from "@/components/ui/icons";
+import { EnquireLink } from "@/components/ui/EnquireLink";
 import { SportChapter } from "./SportChapter";
 
 const LINES = ["Bring your energy.", "Find your people.", "Play your game."];
 
 export function Pickleball() {
-  const enquiry = useEnquiry();
   const frameRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: frameRef, offset: ["start end", "end start"] });
   const frameY = useTransform(scrollYProgress, [0, 1], ["4%", "-4%"]);
@@ -51,9 +48,7 @@ export function Pickleball() {
           </ul>
 
           <Reveal delay={0.35} className="mt-10 hidden lg:block">
-            <Button onClick={() => enquiry.open("pickleball")} icon={<ArrowRight />}>
-              Explore pickleball
-            </Button>
+            <EnquireLink interest="pickleball">Explore pickleball</EnquireLink>
           </Reveal>
         </div>
 
@@ -75,9 +70,9 @@ export function Pickleball() {
         </motion.div>
 
         <Reveal className="lg:hidden">
-          <Button onClick={() => enquiry.open("pickleball")} icon={<ArrowRight />} className="w-full sm:w-auto">
+          <EnquireLink interest="pickleball" className="w-full sm:w-auto">
             Explore pickleball
-          </Button>
+          </EnquireLink>
         </Reveal>
       </div>
     </section>

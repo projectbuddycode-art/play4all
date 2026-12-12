@@ -2,9 +2,8 @@
 
 import { motion } from "framer-motion";
 import { ResponsiveVideo } from "@/components/media/ResponsiveVideo";
-import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MaskedLines, Reveal } from "@/components/motion/Reveal";
-import { Button } from "@/components/ui/Button";
+import { EnquireLink } from "@/components/ui/EnquireLink";
 import { ArrowRight } from "@/components/ui/icons";
 import { scrollToSection } from "@/lib/hooks";
 import { SportChapter } from "./SportChapter";
@@ -42,7 +41,6 @@ function CourtLines() {
 }
 
 export function Badminton() {
-  const enquiry = useEnquiry();
   return (
     <section
       id="badminton"
@@ -74,9 +72,7 @@ export function Badminton() {
           <p className="text-lg leading-relaxed text-white/85 md:text-xl">Power, precision and every rally in between.</p>
         </Reveal>
         <Reveal delay={0.3} className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center md:mt-10">
-          <Button onClick={() => enquiry.open("badminton")} icon={<ArrowRight />}>
-            Enquire about badminton
-          </Button>
+          <EnquireLink interest="badminton">Enquire about badminton</EnquireLink>
           <a
             href="#academy"
             onClick={(e) => {

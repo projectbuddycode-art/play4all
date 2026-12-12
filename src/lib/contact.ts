@@ -1,4 +1,4 @@
-import { site, whatsappMessages } from "@/config/site";
+import { site, whatsappMessages, type EnquiryInterest } from "@/config/site";
 
 const digits = (value: string) => value.replace(/\D/g, "");
 
@@ -25,6 +25,20 @@ function waMe(phone: string, message: string) {
 export function whatsappHref(message: string = whatsappMessages.general): string | null {
   if (!whatsappNumber) return null;
   return waMe(whatsappNumber, message);
+}
+
+const ENQUIRE_MESSAGE: Record<EnquiryInterest, string> = {
+  badminton: whatsappMessages.badminton,
+  pickleball: whatsappMessages.pickleball,
+  "table-tennis": whatsappMessages.tableTennis,
+  membership: whatsappMessages.membership,
+  academy: whatsappMessages.academy,
+  general: whatsappMessages.booking,
+};
+
+/** Direct WhatsApp URL for an Enquire CTA. */
+export function enquireHref(interest: EnquiryInterest = "general"): string | null {
+  return whatsappHref(ENQUIRE_MESSAGE[interest]);
 }
 
 /** Group invite if set; otherwise a pre-filled chat with the business number. */

@@ -1,14 +1,10 @@
 "use client";
 
-import { site, whatsappMessages } from "@/config/site";
-import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
+import { site } from "@/config/site";
 import { MaskedLines, Reveal } from "@/components/motion/Reveal";
-import { Button } from "@/components/ui/Button";
-import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
-import { ArrowRight } from "@/components/ui/icons";
+import { EnquireLink } from "@/components/ui/EnquireLink";
 
 export function Membership() {
-  const enquiry = useEnquiry();
   const { membership } = site;
   const price = new Intl.NumberFormat("en-IN").format(membership.startingPrice);
 
@@ -67,12 +63,12 @@ export function Membership() {
             )}
 
             <div className="mt-8 flex flex-col gap-3">
-              <Button onClick={() => enquiry.open("membership")} icon={<ArrowRight />} className="w-full">
+              <EnquireLink interest="membership" className="w-full">
                 Membership enquiry
-              </Button>
-              <WhatsAppLink message={whatsappMessages.membership} variant="outline" className="w-full">
-                Ask on WhatsApp
-              </WhatsAppLink>
+              </EnquireLink>
+              <EnquireLink interest="membership" variant="whatsapp" className="w-full">
+                Chat on WhatsApp
+              </EnquireLink>
             </div>
           </div>
         </Reveal>
