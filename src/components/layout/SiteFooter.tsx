@@ -114,9 +114,14 @@ export function SiteFooter() {
           <p>
             © {year} {site.name}. All rights reserved.
           </p>
-          <a href="#home" onClick={jump("home")} className="inline-flex items-center gap-2 self-start transition-colors hover:text-white sm:self-auto">
-            Back to top <ArrowUpRight width={14} height={14} className="-rotate-45" />
-          </a>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 self-start sm:self-auto">
+            <a href="#home" onClick={jump("home")} className="inline-flex items-center gap-2 transition-colors hover:text-white">
+              Back to top <ArrowUpRight width={14} height={14} className="-rotate-45" />
+            </a>
+            <a href="/admin/login" className="text-[0.7rem] tracking-[0.16em] uppercase text-white/30 transition-colors hover:text-white/55">
+              Admin Login
+            </a>
+          </div>
         </div>
       </div>
 

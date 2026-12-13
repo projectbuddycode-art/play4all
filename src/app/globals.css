@@ -169,3 +169,48 @@
   background: var(--color-ember);
   animation: scroll-cue 2.2s var(--ease-out-expo) infinite;
 }
+
+/* Owner CRM — scoped so the public site is unchanged. */
+.admin-app {
+  --admin-bg: #eef1f6;
+  --admin-panel: #ffffff;
+  --admin-ink: #101827;
+  --admin-muted: #5b6576;
+  --admin-line: #e4e8ef;
+  --admin-navy: #0b1220;
+  --admin-navy-2: #151d2e;
+  min-height: 100vh;
+  background: var(--admin-bg);
+  color: var(--admin-ink);
+}
+
+.admin-app a {
+  color: inherit;
+}
+
+.admin-field {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--admin-line);
+  background: #fff;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9rem;
+  color: var(--admin-ink);
+  outline: none;
+}
+
+.admin-field:focus {
+  border-color: var(--color-ember);
+  box-shadow: 0 0 0 3px rgb(255 107 36 / 0.18);
+}
+
+.admin-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--admin-muted);
+}

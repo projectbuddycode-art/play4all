@@ -92,8 +92,10 @@ export function EnquiryForm({ defaultInterest, idPrefix, autoFocusFirst = false 
   });
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState(false);
-  const [result, setResult] = useState<null | { channel: "whatsapp" | "email" | "setup"; href: string | null; text: string }>(null);
+  const [result, setResult] = useState<null | { channel: "crm" | "whatsapp" | "email" | "setup"; href: string | null; text: string }>(null);
   const [copied, setCopied] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const mounted = useHasMounted();
   const min = mounted ? todayISO() : undefined;
 
@@ -103,9 +105,10 @@ export function EnquiryForm({ defaultInterest, idPrefix, autoFocusFirst = false 
     if (touched) setErrors(validate(next));
   };
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setTouched(true);
+    setSubmitError(null);
     const found = validate(fields);
     setErrors(found);
     const firstInvalid = (["name", "phone", "interest"] as const).find((k) => found[k]);
@@ -119,6 +122,33 @@ export function EnquiryForm({ defaultInterest, idPrefix, autoFocusFirst = false 
     }
 
     const text = composeMessage(fields);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: fields.name,
+          phone: fields.phone,
+          interest: fields.interest,
+          date: fields.date || undefined,
+          time: fields.time || undefined,
+          batch: fields.batch || undefined,
+          message: fields.message || undefined,
+        }),
+      });
+      const payload = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setSubmitError(payload.error || "We couldn’t save your enquiry just now. Please try again shortly.");
+        return;
+      }
+    } catch {
+      setSubmitError("We couldn’t save your enquiry just now. Please try again shortly.");
+      return;
+    } finally {
+      setSubmitting(false);
+    }
+
     const wa = whatsappHref(text);
     if (wa) {
       openWhatsApp(wa);
@@ -132,7 +162,7 @@ export function EnquiryForm({ defaultInterest, idPrefix, autoFocusFirst = false 
       setResult({ channel: "email", href: mail, text });
       return;
     }
-    setResult({ channel: "setup", href: null, text });
+    setResult({ channel: "crm", href: null, text });
   };
 
   const copy = async () => {
@@ -180,11 +210,13 @@ export function EnquiryForm({ defaultInterest, idPrefix, autoFocusFirst = false 
                 <Check width={22} height={22} />
               </span>
               <div>
-                <p className="display text-3xl">Almost there.</p>
+                <p className="display text-3xl">{result.channel === "crm" ? "Received." : "Almost there."}</p>
                 <p className="mt-2 text-[0.95rem] leading-relaxed text-mist">
                   {result.channel === "whatsapp"
-                    ? "WhatsApp has opened with your enquiry. Tap send and our team will get back to you."
-                    : "Your email app has opened with your enquiry. Hit send and our team will get back to you."}
+                    ? "We’ve saved your enquiry. WhatsApp has also opened if you’d like to message the team directly."
+                    : result.channel === "email"
+                      ? "We’ve saved your enquiry. Your email app has opened if you’d like to send extra detail."
+                      : "We’ve received your enquiry. Our team will get back to you shortly."}
                 </p>
               </div>
             </div>
@@ -371,9 +403,14 @@ export function EnquiryForm({ defaultInterest, idPrefix, autoFocusFirst = false 
           </div>
 
           <div className="space-y-3 pt-1">
-            <button type="submit" className={buttonClass(isWhatsAppConfigured ? "whatsapp" : "primary", "lg", "w-full")}>
+            {submitError ? (
+              <p className="text-center text-sm text-red-300" role="alert">
+                {submitError}
+              </p>
+            ) : null}
+            <button type="submit" disabled={submitting} className={buttonClass(isWhatsAppConfigured ? "whatsapp" : "primary", "lg", "w-full")}>
               {isWhatsAppConfigured ? <WhatsApp width={20} height={20} /> : null}
-              <span>{isWhatsAppConfigured ? "Send on WhatsApp" : "Send enquiry"}</span>
+              <span>{submitting ? "Sending…" : isWhatsAppConfigured ? "Send on WhatsApp" : "Send enquiry"}</span>
               {!isWhatsAppConfigured && <ArrowRight />}
             </button>
             <p className="text-center text-xs leading-relaxed text-white/45">
