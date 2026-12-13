@@ -9,6 +9,8 @@ export function ConfirmButton({
   confirmLabel = "Confirm",
   onConfirm,
   tone = "danger",
+  className = "text-sm font-medium text-ember hover:underline",
+  disabled = false,
 }: {
   label: string;
   title: string;
@@ -16,12 +18,14 @@ export function ConfirmButton({
   confirmLabel?: string;
   tone?: "danger" | "default";
   onConfirm: () => Promise<void> | void;
+  className?: string;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   return (
     <>
-      <button type="button" className="text-sm font-medium text-ember hover:underline" onClick={() => setOpen(true)}>
+      <button type="button" className={className} disabled={disabled} onClick={() => setOpen(true)}>
         {label}
       </button>
       {open && (

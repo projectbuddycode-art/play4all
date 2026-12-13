@@ -103,6 +103,37 @@ export const settingsSchema = z.object({
   academyAck: z.string().trim().min(1).max(500),
 });
 
+export const reminderRulesSchema = z.object({
+  days7: z.boolean(),
+  days3: z.boolean(),
+  onExpiry: z.boolean(),
+  afterExpiry: z.boolean(),
+  autoSend: z.boolean(),
+  autoSendConfirmed: z.boolean(),
+  templateName: z.string().trim().max(512).optional().default(""),
+  templateLanguage: z.string().trim().min(2).max(12).optional().default("en"),
+});
+
+export const membershipNotifySchema = z.object({
+  membershipId: z.string().uuid(),
+  body: z.string().trim().min(1).max(4096),
+  confirmed: z.literal(true),
+  templateName: z.string().trim().max(512).optional().default(""),
+  templateLanguage: z.string().trim().min(2).max(12).optional().default("en"),
+});
+
+export const membershipCopySchema = z.object({
+  membershipId: z.string().uuid(),
+  body: z.string().trim().min(1).max(4096),
+});
+
+export const membershipBulkNotifySchema = z.object({
+  membershipIds: z.array(z.string().uuid()).min(1).max(50),
+  confirmed: z.literal(true),
+  templateName: z.string().trim().max(512).optional().default(""),
+  templateLanguage: z.string().trim().min(2).max(12).optional().default("en"),
+});
+
 export const outboundTextSchema = z.object({
   conversationId: z.string().uuid(),
   body: z.string().trim().min(1).max(4096),

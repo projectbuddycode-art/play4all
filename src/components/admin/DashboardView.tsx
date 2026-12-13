@@ -34,6 +34,10 @@ export function DashboardView({
     { ...copy.kpis.academyStudents, value: metrics.academyStudents, href: `${basePath}/academy` },
     { ...copy.kpis.callBacks, value: metrics.followUpsDueToday, href: `${basePath}/follow-ups?bucket=today` },
     { ...copy.kpis.money, value: metrics.moneyReceived ? `₹${metrics.moneyReceived.toLocaleString("en-IN")}` : "₹0", href: `${basePath}/memberships` },
+    { ...copy.kpis.expiringSoon, value: metrics.membershipExpiringSoon, href: `${basePath}/membership-reminders` },
+    { ...copy.kpis.expiringToday, value: metrics.membershipExpiringToday, href: `${basePath}/membership-reminders` },
+    { ...copy.kpis.expired, value: metrics.membershipExpired, href: `${basePath}/membership-reminders` },
+    { ...copy.kpis.renewed, value: metrics.membershipRenewed, href: `${basePath}/membership-reminders` },
   ];
   const empty = metrics.totalLeads === 0;
   const moneyEmpty = metrics.moneyByDay.every((d) => d.amount === 0);

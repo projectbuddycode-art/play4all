@@ -3,6 +3,9 @@ import { BUSINESS_SLUGS, PAGE_SIZE, type BusinessFilter } from "./constants";
 import { istDayBounds } from "./time";
 import type { DashboardMetrics } from "./types";
 import { buildMetrics, emptyMetrics } from "./metrics";
+import { alreadyNotified, buildReminderRow, membershipLifecycle, periodForLifecycle } from "./membership-reminders";
+import { withinCustomerServiceWindow } from "@/lib/whatsapp/window";
+import { one } from "./rel";
 
 export async function getBusinessUnits(supabase: SupabaseClient) {
   const { data, error } = await supabase.from("business_units").select("*").order("created_at");
@@ -44,7 +47,7 @@ export async function getDashboardMetrics(
   if (unitId) courtQ = courtQ.eq("leads.business_unit_id", unitId);
   const { data: bookings } = await courtQ;
 
-  let memQ = supabase.from("memberships").select("id, status, payment_status, amount, created_at");
+  let memQ = supabase.from("memberships").select("id, status, payment_status, amount, created_at, expiry_date, renewed_at");
   memQ = applyUnit(memQ, "business_unit_id", unitId);
   const { data: memberships } = await memQ;
 
@@ -144,6 +147,79 @@ export async function listLeads(
   const { data, count, error } = await query;
   if (error) throw error;
   return { rows: data ?? [], count: count ?? 0, page, pageSize: PAGE_SIZE };
+}
+
+export async function listMembershipReminderRows(supabase: SupabaseClient, unitId: string | null) {
+  let query = supabase
+    .from("memberships")
+    .select(
+      "id, customer_id, business_unit_id, membership_name, status, start_date, expiry_date, last_notification_at, renewed_at, customers(full_name, phone, marketing_opt_in, normalized_phone), business_units(name, slug)",
+    )
+    .order("expiry_date", { ascending: true, nullsFirst: false });
+  if (unitId) query = query.eq("business_unit_id", unitId);
+  const { data, error } = await query;
+  if (error) throw error;
+
+  const { data: sent } = await supabase
+    .from("membership_notifications")
+    .select("membership_id, period, expiry_date, status")
+    .eq("status", "sent");
+
+  const { data: inbounds } = await supabase
+    .from("whatsapp_messages")
+    .select("created_at, conversation_id, whatsapp_conversations!inner(customer_id)")
+    .eq("direction", "in")
+    .order("created_at", { ascending: false })
+    .limit(400);
+
+  const lastInbound = new Map<string, string>();
+  for (const row of inbounds ?? []) {
+    const convo = Array.isArray(row.whatsapp_conversations) ? row.whatsapp_conversations[0] : row.whatsapp_conversations;
+    const customerId = (convo as { customer_id?: string } | null)?.customer_id;
+    if (customerId && !lastInbound.has(customerId)) lastInbound.set(customerId, row.created_at as string);
+  }
+
+  return (data ?? []).map((row) => {
+    const customer = one(
+      row.customers as
+        | { full_name: string; phone: string; marketing_opt_in: boolean; normalized_phone: string }
+        | { full_name: string; phone: string; marketing_opt_in: boolean; normalized_phone: string }[]
+        | null,
+    );
+    const unit = one(row.business_units as { name: string; slug: string } | { name: string; slug: string }[] | null);
+    const lifecycle = membershipLifecycle(row);
+    const period = periodForLifecycle(lifecycle);
+    const notified = period ? alreadyNotified(sent ?? [], row.id, period, row.expiry_date) : false;
+    const inbound = customer ? lastInbound.get(row.customer_id) : undefined;
+    return buildReminderRow({
+      id: row.id,
+      customer_id: row.customer_id,
+      customer_name: customer?.full_name ?? "Unknown",
+      phone: customer?.phone ?? "",
+      marketing_opt_in: Boolean(customer?.marketing_opt_in),
+      membership_name: row.membership_name,
+      start_date: row.start_date,
+      expiry_date: row.expiry_date,
+      status: row.status,
+      last_notification_at: row.last_notification_at,
+      renewed_at: row.renewed_at,
+      business_unit_id: row.business_unit_id,
+      business_name: unit?.name ?? "",
+      in_window: withinCustomerServiceWindow(inbound),
+      notified,
+    });
+  });
+}
+
+export async function listMembershipNotifications(supabase: SupabaseClient, customerId: string) {
+  const { data, error } = await supabase
+    .from("membership_notifications")
+    .select("id, membership_id, period, expiry_date, channel, body, status, error_details, sent_at, created_at")
+    .eq("customer_id", customerId)
+    .order("created_at", { ascending: false })
+    .limit(40);
+  if (error) return [];
+  return data ?? [];
 }
 
 export async function searchCustomers(supabase: SupabaseClient, q: string, limit = 8) {

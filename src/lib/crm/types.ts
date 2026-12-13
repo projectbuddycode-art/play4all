@@ -84,6 +84,8 @@ export type Membership = {
   payment_status: PaymentStatus;
   notes: string;
   created_at: string;
+  last_notification_at: string | null;
+  renewed_at: string | null;
 };
 
 export type AcademyStudent = {
@@ -163,6 +165,16 @@ export type CrmSettings = {
     arena: string;
     academy: string;
   };
+  membershipReminders: {
+    days7: boolean;
+    days3: boolean;
+    onExpiry: boolean;
+    afterExpiry: boolean;
+    autoSend: boolean;
+    autoSendConfirmed: boolean;
+    templateName: string;
+    templateLanguage: string;
+  };
 };
 
 export type DashboardMetrics = {
@@ -192,4 +204,8 @@ export type DashboardMetrics = {
   membershipByStatus: { status: string; count: number }[];
   academyByStatus: { status: string; count: number }[];
   moneyByDay: { day: string; amount: number }[];
+  membershipExpiringSoon: number;
+  membershipExpiringToday: number;
+  membershipExpired: number;
+  membershipRenewed: number;
 };

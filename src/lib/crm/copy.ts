@@ -9,6 +9,10 @@ export const COPY = {
       academyStudents: { label: "Academy Students", hint: "Students who have been admitted to coaching." },
       callBacks: { label: "Call Backs Due", hint: "People you need to call or message again today." },
       money: { label: "Money Received", hint: "Payments you have recorded. Not an automatic bank feed." },
+      expiringSoon: { label: "Expiring Soon", hint: "Memberships ending within 7 days." },
+      expiringToday: { label: "Expiring Today", hint: "Memberships that end today." },
+      expired: { label: "Expired Memberships", hint: "Memberships that have already ended." },
+      renewed: { label: "Renewals Completed", hint: "Memberships you have marked as renewed." },
     },
     charts: {
       trend: { title: "Enquiries over time", hint: "How many people contacted you each day." },
@@ -27,6 +31,7 @@ export const COPY = {
     customers: "Customers",
     bookings: "Bookings",
     memberships: "Memberships",
+    reminders: "Membership Reminders",
     academy: "Academy",
     callbacks: "Call Backs",
     whatsapp: "WhatsApp",
@@ -37,6 +42,7 @@ export const COPY = {
     customers: "Everyone who has spoken to Play4All or Citi Smashers — in one place.",
     bookings: "View court enquiries and bookings confirmed by you.",
     memberships: "See your members and their membership status.",
+    reminders: "See whose membership is ending soon and send a reminder.",
     academy: "Manage students, parents and coaching enquiries.",
     callbacks: "People you need to call or message again.",
     whatsapp: "Read customer messages and reply directly from here.",
@@ -62,6 +68,8 @@ export const COPY = {
     academy: "Academy enquiry updated.",
     enquiry: "Enquiry saved.",
     member: "Member record saved.",
+    reminder: "Membership reminder sent.",
+    reminderCopied: "Message copied. WhatsApp is not connected yet.",
   },
 };
 

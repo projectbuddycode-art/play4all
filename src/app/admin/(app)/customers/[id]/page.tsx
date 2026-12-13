@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/crm/auth";
 import { formatIst } from "@/lib/crm/time";
 import { one } from "@/lib/crm/rel";
+import { listMembershipNotifications } from "@/lib/crm/queries";
 import { Card, PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { FollowUpForm } from "@/components/admin/FollowUpForm";
@@ -34,6 +35,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
     .limit(30);
 
   const units = await supabase.from("business_units").select("id, name");
+  const notifications = await listMembershipNotifications(supabase, id);
 
   return (
     <div>
@@ -90,9 +92,9 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
             rows={(memberships ?? []).map((m) => ({
               id: m.id,
               title: m.membership_name || "Membership enquiry",
-              meta: m.payment_status,
+              meta: `${m.payment_status}${m.expiry_date ? ` · ends ${m.expiry_date}` : ""}`,
               badge: m.status,
-              date: m.created_at,
+              date: m.last_notification_at ?? m.created_at,
             }))}
           />
         </Card>
@@ -133,6 +135,29 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           />
         </Card>
       </div>
+
+      <Card className="mt-4">
+        <h2 className="mb-3 font-semibold">Membership reminders</h2>
+        {notifications.length === 0 ? (
+          <p className="text-sm text-[var(--admin-muted)]">No reminders recorded yet.</p>
+        ) : (
+          <ul className="space-y-3 text-sm">
+            {notifications.map((n) => (
+              <li key={n.id} className="flex items-start justify-between gap-3 border-b border-[var(--admin-line)] pb-3 last:border-0">
+                <div>
+                  <p className="font-medium">{n.period} reminder</p>
+                  <p className="text-[var(--admin-muted)]">{n.body}</p>
+                  {n.error_details ? <p className="mt-1 text-xs text-red-700">{n.error_details}</p> : null}
+                </div>
+                <div className="text-right">
+                  <StatusBadge value={n.status} />
+                  <p className="mt-1 text-xs text-[var(--admin-muted)]">{formatIst(n.sent_at ?? n.created_at)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <Card className="mt-4">
         <h2 className="mb-3 font-semibold">Timeline</h2>

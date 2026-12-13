@@ -6,7 +6,15 @@ import { findOrCreateCustomer } from "@/lib/crm/enquiry";
 import { isCourtInterest } from "@/lib/crm/constants";
 import { fromDatetimeLocalIst } from "@/lib/crm/time";
 import { loadSettings, saveSettings, type CrmSettings } from "@/lib/crm/settings";
-import { normalizeCrmPhone } from "@/lib/crm/phone";
+import { normalizeCrmPhone, waIdFromPhone } from "@/lib/crm/phone";
+import {
+  alreadyNotified,
+  defaultReminderMessage,
+  formatExpiryPlain,
+  membershipLifecycle,
+  periodForLifecycle,
+} from "@/lib/crm/membership-reminders";
+import { one } from "@/lib/crm/rel";
 import {
   academyBatchSchema,
   academyStudentSchema,
@@ -15,9 +23,13 @@ import {
   followUpSchema,
   leadCreateSchema,
   leadUpdateSchema,
+  membershipCopySchema,
+  membershipBulkNotifySchema,
+  membershipNotifySchema,
   membershipSchema,
   outboundTemplateSchema,
   outboundTextSchema,
+  reminderRulesSchema,
   settingsSchema,
 } from "@/lib/validation/crm";
 import { sendTemplateMessage, sendTextMessage, extractMessageId } from "@/lib/whatsapp/client";
@@ -34,6 +46,7 @@ function revalidateCrm() {
   revalidatePath("/admin/follow-ups");
   revalidatePath("/admin/whatsapp");
   revalidatePath("/admin/settings");
+  revalidatePath("/admin/membership-reminders");
 }
 
 export async function createLeadAction(input: unknown) {
@@ -427,6 +440,303 @@ export async function sendWhatsAppTemplateAction(input: unknown) {
     .eq("id", convo.id);
   revalidatePath("/admin/whatsapp");
   return { ok: true };
+}
+
+export async function saveReminderRulesAction(input: unknown) {
+  const { supabase } = await requireOwner();
+  const parsed = reminderRulesSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid reminder settings." };
+  const env = whatsappEnv();
+  if (parsed.data.autoSend && !parsed.data.autoSendConfirmed) {
+    return { error: "Turn on automatic sending only after you confirm WhatsApp templates, consent and credentials." };
+  }
+  if (parsed.data.autoSend && !env.configured) {
+    return { error: "WhatsApp setup required before automatic reminders can be turned on." };
+  }
+  const current = await loadSettings(supabase);
+  await saveSettings(supabase, {
+    ...current,
+    membershipReminders: {
+      ...parsed.data,
+      autoSend: parsed.data.autoSend && parsed.data.autoSendConfirmed && env.configured,
+    },
+  });
+  revalidatePath("/admin/settings");
+  revalidatePath("/admin/membership-reminders");
+  return { ok: true };
+}
+
+type NotifyOutcome = {
+  ok?: boolean;
+  error?: string;
+  setupRequired?: boolean;
+  copied?: boolean;
+  body?: string;
+  sentAt?: string | null;
+  status?: "sent" | "failed" | "copied";
+};
+
+async function recordLeadWhatsAppNote(
+  supabase: Awaited<ReturnType<typeof requireOwner>>["supabase"],
+  customerId: string,
+  description: string,
+) {
+  const { data: lead } = await supabase
+    .from("leads")
+    .select("id")
+    .eq("customer_id", customerId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!lead) return;
+  await supabase.from("lead_activities").insert({
+    lead_id: lead.id,
+    activity_type: "whatsapp",
+    description,
+  });
+}
+
+async function notifyOneMembership(
+  supabase: Awaited<ReturnType<typeof requireOwner>>["supabase"],
+  membershipId: string,
+  body: string,
+  opts: { copyOnly?: boolean; templateName: string; templateLanguage: string },
+): Promise<NotifyOutcome> {
+  const { data: membership } = await supabase
+    .from("memberships")
+    .select("id, customer_id, business_unit_id, membership_name, status, expiry_date, renewed_at")
+    .eq("id", membershipId)
+    .maybeSingle();
+  if (!membership) return { error: "Membership not found." };
+
+  const { data: customer } = await supabase
+    .from("customers")
+    .select("id, full_name, phone, normalized_phone, marketing_opt_in")
+    .eq("id", membership.customer_id)
+    .maybeSingle();
+  if (!customer) return { error: "Customer not found." };
+
+  const lifecycle = membershipLifecycle(membership);
+  const period = periodForLifecycle(lifecycle) ?? "manual";
+  const { data: sentRows } = await supabase
+    .from("membership_notifications")
+    .select("membership_id, period, expiry_date, status")
+    .eq("membership_id", membershipId)
+    .eq("status", "sent");
+  if (period !== "manual" && alreadyNotified(sentRows ?? [], membershipId, period, membership.expiry_date)) {
+    return { error: "A reminder for this membership period was already sent." };
+  }
+
+  if (opts.copyOnly) {
+    const { error } = await supabase.from("membership_notifications").insert({
+      membership_id: membershipId,
+      customer_id: customer.id,
+      business_unit_id: membership.business_unit_id,
+      period: period === "manual" ? "manual" : period,
+      expiry_date: membership.expiry_date,
+      channel: "copy",
+      body,
+      status: "copied",
+    });
+    if (error) return { error: error.message, body };
+    await recordLeadWhatsAppNote(supabase, customer.id, `Membership reminder copied for ${customer.full_name}.`);
+    revalidateCrm();
+    return { copied: true, status: "copied", body };
+  }
+
+  const env = whatsappEnv();
+  if (!env.configured) {
+    return { error: "WhatsApp setup required", setupRequired: true, body };
+  }
+  if (env.testMode) {
+    return {
+      error: "WhatsApp is in test mode. A real send was not attempted.",
+      setupRequired: true,
+      body,
+    };
+  }
+
+  const waId = waIdFromPhone(customer.phone) ?? customer.normalized_phone;
+  if (!waId) return { error: "This customer does not have a valid WhatsApp number." };
+
+  const { data: existingConvo } = await supabase
+    .from("whatsapp_conversations")
+    .select("id, wa_id")
+    .eq("customer_id", customer.id)
+    .maybeSingle();
+
+  let convo = existingConvo;
+  if (!convo) {
+    const { data: created, error: convoError } = await supabase
+      .from("whatsapp_conversations")
+      .upsert(
+        {
+          customer_id: customer.id,
+          business_unit_id: membership.business_unit_id,
+          wa_id: waId,
+          status: "open",
+        },
+        { onConflict: "wa_id" },
+      )
+      .select("id, wa_id")
+      .single();
+    if (convoError || !created) return { error: convoError?.message ?? "Could not open a WhatsApp conversation." };
+    convo = created;
+  }
+
+  const { data: lastIn } = await supabase
+    .from("whatsapp_messages")
+    .select("created_at")
+    .eq("conversation_id", convo.id)
+    .eq("direction", "in")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const inWindow = withinCustomerServiceWindow(lastIn?.created_at);
+
+  let sent: { ok: true; data: unknown } | { ok: false; error: string };
+  let messageType: "text" | "template" = "text";
+  let templateName: string | null = null;
+
+  if (inWindow) {
+    sent = await sendTextMessage(convo.wa_id, body);
+  } else {
+    if (!opts.templateName) {
+      return {
+        error: customer.marketing_opt_in
+          ? "This customer has not messaged you in the last 24 hours. An approved WhatsApp template is required."
+          : "This customer has not messaged you in the last 24 hours, and they have not agreed to receive marketing messages. Use an approved template after they opt in, or copy the message.",
+        setupRequired: false,
+        body,
+      };
+    }
+    const { data: tpl } = await supabase
+      .from("whatsapp_templates")
+      .select("category, approval_status")
+      .eq("template_name", opts.templateName)
+      .eq("language", opts.templateLanguage)
+      .maybeSingle();
+    if (tpl && tpl.approval_status !== "approved") {
+      return { error: "This template is not approved.", body };
+    }
+    if (tpl?.category === "marketing" && !customer.marketing_opt_in) {
+      return { error: "Marketing templates require prior opt-in.", body };
+    }
+    messageType = "template";
+    templateName = opts.templateName;
+    sent = await sendTemplateMessage(convo.wa_id, opts.templateName, opts.templateLanguage, [
+      customer.full_name,
+      formatExpiryPlain(membership.expiry_date),
+    ]);
+  }
+
+  if (!sent.ok) {
+    await supabase.from("membership_notifications").insert({
+      membership_id: membershipId,
+      customer_id: customer.id,
+      business_unit_id: membership.business_unit_id,
+      period,
+      expiry_date: membership.expiry_date,
+      channel: "whatsapp",
+      body,
+      status: "failed",
+      error_details: sent.error,
+    });
+    return { error: sent.error, status: "failed", body };
+  }
+
+  const sentAt = new Date().toISOString();
+  const providerId = extractMessageId(sent.data);
+  const { error: logError } = await supabase.from("membership_notifications").insert({
+    membership_id: membershipId,
+    customer_id: customer.id,
+    business_unit_id: membership.business_unit_id,
+    period,
+    expiry_date: membership.expiry_date,
+    channel: "whatsapp",
+    body,
+    status: "sent",
+    provider_message_id: providerId,
+    sent_at: sentAt,
+  });
+  if (logError) return { error: logError.message, body };
+
+  await supabase.from("whatsapp_messages").insert({
+    conversation_id: convo.id,
+    meta_message_id: providerId,
+    direction: "out",
+    message_type: messageType,
+    body: messageType === "template" ? templateName : body,
+    template_name: templateName,
+    status: "queued",
+    sent_at: sentAt,
+  });
+  await supabase.from("whatsapp_conversations").update({ last_message_at: sentAt }).eq("id", convo.id);
+  await supabase.from("memberships").update({ last_notification_at: sentAt }).eq("id", membershipId);
+  await recordLeadWhatsAppNote(
+    supabase,
+    customer.id,
+    `Membership reminder sent to ${customer.full_name} (${formatExpiryPlain(membership.expiry_date)}).`,
+  );
+  revalidateCrm();
+  return { ok: true, status: "sent", sentAt, body };
+}
+
+export async function notifyMembershipAction(input: unknown) {
+  const { supabase } = await requireOwner();
+  const parsed = membershipNotifySchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid reminder." };
+  return notifyOneMembership(supabase, parsed.data.membershipId, parsed.data.body, {
+    templateName: parsed.data.templateName,
+    templateLanguage: parsed.data.templateLanguage,
+  });
+}
+
+export async function copyMembershipReminderAction(input: unknown) {
+  const { supabase } = await requireOwner();
+  const parsed = membershipCopySchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid message." };
+  return notifyOneMembership(supabase, parsed.data.membershipId, parsed.data.body, {
+    copyOnly: true,
+    templateName: "",
+    templateLanguage: "en",
+  });
+}
+
+export async function bulkNotifyMembershipAction(input: unknown) {
+  const { supabase } = await requireOwner();
+  const parsed = membershipBulkNotifySchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Select at least one customer." };
+
+  const results: { id: string; ok?: boolean; error?: string; setupRequired?: boolean }[] = [];
+  for (const membershipId of parsed.data.membershipIds) {
+    const { data: membership } = await supabase
+      .from("memberships")
+      .select("id, membership_name, expiry_date, customers(full_name), business_units(name)")
+      .eq("id", membershipId)
+      .maybeSingle();
+    const customer = one(membership?.customers as { full_name?: string } | { full_name?: string }[] | null);
+    const unit = one(membership?.business_units as { name?: string } | { name?: string }[] | null);
+    const academy = /academy/i.test(unit?.name ?? "");
+    const body = defaultReminderMessage({
+      customerName: customer?.full_name ?? "there",
+      expiryDate: membership?.expiry_date ?? null,
+      business: academy ? "academy" : "arena",
+    });
+    const result = await notifyOneMembership(supabase, membershipId, body, {
+      templateName: parsed.data.templateName,
+      templateLanguage: parsed.data.templateLanguage,
+    });
+    results.push({
+      id: membershipId,
+      ok: Boolean(result.ok),
+      error: result.error,
+      setupRequired: result.setupRequired,
+    });
+  }
+  const sent = results.filter((r) => r.ok).length;
+  const failed = results.length - sent;
+  return { results, sent, failed };
 }
 
 export async function logoutAction() {

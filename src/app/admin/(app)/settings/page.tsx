@@ -5,6 +5,7 @@ import { getBusinessUnits } from "@/lib/crm/queries";
 import { Card, PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { SettingsForm } from "@/components/admin/SettingsForm";
+import { ReminderRulesForm } from "@/components/admin/ReminderRulesForm";
 
 export default async function SettingsPage() {
   const { user, supabase } = await requireOwner();
@@ -75,6 +76,10 @@ export default async function SettingsPage() {
       <Card className="mt-4">
         <h2 className="mb-3 font-semibold">Automations</h2>
         <SettingsForm settings={settings} />
+      </Card>
+      <Card className="mt-4">
+        <h2 className="mb-3 font-semibold">Membership reminder rules</h2>
+        <ReminderRulesForm rules={settings.membershipReminders} whatsappConfigured={status.configured && status.status !== "test_mode"} />
       </Card>
       <Card className="mt-4">
         <h2 className="mb-3 font-semibold">Recent automation log</h2>

@@ -3,6 +3,13 @@ import { STATUS_LABELS } from "@/lib/crm/constants";
 import type { DashboardMetrics } from "@/lib/crm/types";
 import { istDayBounds } from "@/lib/crm/time";
 import {
+  alreadyNotified,
+  buildReminderRow,
+  membershipLifecycle,
+  periodForLifecycle,
+  summariseMemberships,
+} from "@/lib/crm/membership-reminders";
+import {
   DEMO_ACTIVITIES,
   DEMO_BATCHES,
   DEMO_BOOKINGS,
@@ -11,6 +18,7 @@ import {
   DEMO_FOLLOWUPS,
   DEMO_LEADS,
   DEMO_MEMBERSHIPS,
+  DEMO_MEMBERSHIP_NOTIFICATIONS,
   DEMO_MESSAGES,
   DEMO_STUDENTS,
   DEMO_TEMPLATES,
@@ -154,6 +162,7 @@ export function demoMetrics(filter: BusinessFilter, days = 14): DashboardMetrics
   for (const m of memberships) memStatus.set(m.status, (memStatus.get(m.status) ?? 0) + 1);
   const acStatus = new Map<string, number>();
   for (const s of students) acStatus.set(s.admission_status, (acStatus.get(s.admission_status) ?? 0) + 1);
+  const reminderCounts = summariseMemberships(memberships);
 
   const newLeads = leads.filter((l) => l.status === "new").length;
   const convertedLeads = leads.filter((l) => l.status === "converted").length;
@@ -185,7 +194,42 @@ export function demoMetrics(filter: BusinessFilter, days = 14): DashboardMetrics
     membershipByStatus: [...memStatus.entries()].map(([status, count]) => ({ status, count })),
     academyByStatus: [...acStatus.entries()].map(([status, count]) => ({ status, count })),
     moneyByDay: [...moneyMap.entries()].map(([day, amount]) => ({ day, amount })),
+    membershipExpiringSoon: reminderCounts.expiringSoon,
+    membershipExpiringToday: reminderCounts.expiringToday,
+    membershipExpired: reminderCounts.expired,
+    membershipRenewed: reminderCounts.renewed,
   };
+}
+
+export function demoMembershipNotifications(customerId?: string) {
+  return DEMO_MEMBERSHIP_NOTIFICATIONS.filter((n) => !customerId || n.customer_id === customerId);
+}
+
+export function demoReminderRows(filter: BusinessFilter) {
+  return demoMemberships(filter).map((m) => {
+    const customer = DEMO_CUSTOMERS.find((c) => c.id === m.customer_id) ?? null;
+    const unit = DEMO_UNITS.find((u) => u.id === m.business_unit_id);
+    const lifecycle = membershipLifecycle(m);
+    const period = periodForLifecycle(lifecycle);
+    const notified = period ? alreadyNotified(DEMO_MEMBERSHIP_NOTIFICATIONS, m.id, period, m.expiry_date) : false;
+    return buildReminderRow({
+      id: m.id,
+      customer_id: m.customer_id,
+      customer_name: customer?.full_name ?? "Unknown",
+      phone: customer?.phone ?? "",
+      marketing_opt_in: Boolean(customer?.marketing_opt_in),
+      membership_name: m.membership_name,
+      start_date: m.start_date,
+      expiry_date: m.expiry_date,
+      status: m.status,
+      last_notification_at: m.last_notification_at,
+      renewed_at: m.renewed_at,
+      business_unit_id: m.business_unit_id,
+      business_name: unit?.name ?? "",
+      in_window: false,
+      notified,
+    });
+  });
 }
 
 export function demoTimeline(customerId: string) {
@@ -198,6 +242,9 @@ export function demoTimeline(customerId: string) {
   }
   for (const m of DEMO_MEMBERSHIPS.filter((x) => x.customer_id === customerId)) {
     items.push({ id: `mem-${m.id}`, title: "Membership", detail: m.membership_name || "Membership enquiry", at: m.created_at });
+  }
+  for (const n of DEMO_MEMBERSHIP_NOTIFICATIONS.filter((x) => x.customer_id === customerId)) {
+    items.push({ id: `mn-${n.id}`, title: "Membership reminder", detail: n.body, at: n.sent_at ?? n.created_at });
   }
   for (const s of DEMO_STUDENTS.filter((x) => x.customer_id === customerId)) {
     items.push({ id: `stu-${s.id}`, title: "Academy", detail: `${s.student_name} · ${s.admission_status.replaceAll("_", " ")}`, at: s.created_at });

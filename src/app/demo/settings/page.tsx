@@ -3,6 +3,7 @@ import { DEFAULT_SETTINGS } from "@/lib/crm/settings";
 import { demoUnits } from "@/lib/demo/data";
 import { Card, PageHeader } from "@/components/admin/PageHeader";
 import { SettingsForm } from "@/components/admin/SettingsForm";
+import { ReminderRulesForm } from "@/components/admin/ReminderRulesForm";
 
 export default function DemoSettings() {
   return (
@@ -38,6 +39,11 @@ export default function DemoSettings() {
         <h2 className="mb-3 font-semibold">Data and security</h2>
         <p className="mb-4 text-sm text-[var(--admin-muted)]">Saving is turned off here so nothing in the live business can change.</p>
         <SettingsForm settings={DEFAULT_SETTINGS} />
+      </Card>
+      <Card className="mt-4">
+        <h2 className="mb-3 font-semibold">Membership reminder rules</h2>
+        <p className="mb-4 text-sm text-[var(--admin-muted)]">Sample switches only. Saving and sending are turned off here.</p>
+        <ReminderRulesForm rules={DEFAULT_SETTINGS.membershipReminders} whatsappConfigured={false} />
       </Card>
     </div>
   );

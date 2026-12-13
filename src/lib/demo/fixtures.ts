@@ -176,35 +176,117 @@ export const DEMO_BOOKINGS = BOOKING_SEEDS.map((b, i) => ({
   created_at: DEMO_LEADS[b.lead - 1]?.created_at ?? daysAgo(b.offset),
 }));
 
-type MemSeed = { customer: number; name: string; status: MembershipStatus; pay: PaymentStatus; amount: number | null; start: number | null; days: number };
+type MemSeed = {
+  customer: number;
+  name: string;
+  status: MembershipStatus;
+  pay: PaymentStatus;
+  amount: number | null;
+  startAgo: number | null;
+  expiryIn: number | null;
+  days: number;
+  unit?: "arena" | "academy";
+  renewedDaysAgo?: number;
+  notifiedDaysAgo?: number;
+};
 const MEM_SEEDS: MemSeed[] = [
-  { customer: 1, name: "Sample monthly", status: "active", pay: "paid", amount: 2500, start: 10, days: 10 },
-  { customer: 3, name: "", status: "pending", pay: "unpaid", amount: null, start: null, days: 16 },
-  { customer: 4, name: "Sample quarterly", status: "active", pay: "paid", amount: 6800, start: 40, days: 40 },
-  { customer: 11, name: "Sample 3-month", status: "pending", pay: "unpaid", amount: 6500, start: null, days: 6 },
-  { customer: 10, name: "Sample monthly", status: "active", pay: "paid", amount: 2500, start: 5, days: 7 },
-  { customer: 15, name: "Sample monthly", status: "active", pay: "paid", amount: 2500, start: 12, days: 15 },
-  { customer: 17, name: "", status: "pending", pay: "unpaid", amount: null, start: null, days: 2 },
-  { customer: 18, name: "Sample monthly", status: "cancelled", pay: "refunded", amount: 2500, start: 20, days: 13 },
-  { customer: 7, name: "Sample monthly", status: "active", pay: "paid", amount: 2500, start: 8, days: 14 },
-  { customer: 8, name: "Sample quarterly", status: "expired", pay: "paid", amount: 6800, start: 100, days: 11 },
-  { customer: 12, name: "Sample corporate", status: "pending", pay: "unpaid", amount: 18000, start: null, days: 19 },
-  { customer: 2, name: "Sample monthly", status: "pending", pay: "unpaid", amount: 2500, start: null, days: 18 },
+  { customer: 1, name: "Sample monthly", status: "active", pay: "paid", amount: 2500, startAgo: 10, expiryIn: 30, days: 10 },
+  { customer: 4, name: "Sample quarterly", status: "active", pay: "paid", amount: 6800, startAgo: 20, expiryIn: 45, days: 40, renewedDaysAgo: 8 },
+  { customer: 7, name: "Sample monthly", status: "active", pay: "paid", amount: 2500, startAgo: 23, expiryIn: 7, days: 14, notifiedDaysAgo: 1 },
+  { customer: 10, name: "Sample monthly", status: "active", pay: "paid", amount: 2500, startAgo: 24, expiryIn: 6, days: 7 },
+  { customer: 15, name: "Sample monthly", status: "active", pay: "paid", amount: 2500, startAgo: 25, expiryIn: 5, days: 15 },
+  { customer: 2, name: "Sample monthly", status: "active", pay: "paid", amount: 2500, startAgo: 27, expiryIn: 3, days: 18 },
+  { customer: 11, name: "Sample 3-month", status: "active", pay: "paid", amount: 6500, startAgo: 80, expiryIn: 2, days: 6 },
+  { customer: 14, name: "Sample monthly", status: "active", pay: "paid", amount: 2500, startAgo: 29, expiryIn: 1, days: 4 },
+  { customer: 16, name: "Sample monthly", status: "active", pay: "paid", amount: 2500, startAgo: 30, expiryIn: 0, days: 3 },
+  { customer: 3, name: "Sample monthly", status: "expired", pay: "paid", amount: 2500, startAgo: 40, expiryIn: -4, days: 16 },
+  { customer: 8, name: "Sample quarterly", status: "expired", pay: "paid", amount: 6800, startAgo: 100, expiryIn: -14, days: 11 },
+  { customer: 12, name: "Sample corporate", status: "pending", pay: "unpaid", amount: null, startAgo: null, expiryIn: null, days: 19 },
+  { customer: 18, name: "Sample monthly", status: "cancelled", pay: "refunded", amount: 2500, startAgo: 20, expiryIn: 10, days: 13 },
+  { customer: 19, name: "Sample academy term", status: "active", pay: "paid", amount: 8000, startAgo: 15, expiryIn: 7, days: 15, unit: "academy" },
+  { customer: 21, name: "Sample academy term", status: "active", pay: "paid", amount: 8000, startAgo: 50, expiryIn: 0, days: 10, unit: "academy" },
+  { customer: 24, name: "Sample academy term", status: "active", pay: "paid", amount: 8000, startAgo: 40, expiryIn: 40, days: 22, unit: "academy", renewedDaysAgo: 5 },
+  { customer: 26, name: "Sample academy term", status: "expired", pay: "paid", amount: 8000, startAgo: 90, expiryIn: -8, days: 25, unit: "academy" },
 ];
 
 export const DEMO_MEMBERSHIPS = MEM_SEEDS.map((m, i) => ({
   id: `demo-m-${i + 1}`,
   customer_id: `demo-c-${m.customer}`,
-  business_unit_id: ARENA.id,
+  business_unit_id: m.unit === "academy" ? ACADEMY.id : ARENA.id,
   membership_name: m.name,
   status: m.status,
-  start_date: m.start != null ? daysAgo(m.start).slice(0, 10) : null,
-  expiry_date: m.start != null ? daysAgo(m.start - 30).slice(0, 10) : null,
+  start_date: m.startAgo != null ? daysAgo(m.startAgo).slice(0, 10) : null,
+  expiry_date: m.expiryIn != null ? daysAgo(-m.expiryIn).slice(0, 10) : null,
   amount: m.amount,
   payment_status: m.pay,
   notes: m.amount != null ? "Illustrative amount only." : "Sample membership enquiry.",
   created_at: daysAgo(m.days),
+  last_notification_at: m.notifiedDaysAgo != null ? daysAgo(m.notifiedDaysAgo) : null,
+  renewed_at: m.renewedDaysAgo != null ? daysAgo(m.renewedDaysAgo) : null,
 }));
+
+export const DEMO_MEMBERSHIP_NOTIFICATIONS = [
+  {
+    id: "demo-mn-1",
+    membership_id: "demo-m-3",
+    customer_id: "demo-c-7",
+    business_unit_id: ARENA.id,
+    period: "7d" as const,
+    expiry_date: DEMO_MEMBERSHIPS[2]?.expiry_date ?? null,
+    channel: "whatsapp",
+    body: "Sample reminder sent earlier. (sample)",
+    status: "sent" as const,
+    provider_message_id: "demo-wamid-mn-1",
+    error_details: null,
+    sent_at: daysAgo(1, 11),
+    created_at: daysAgo(1, 11),
+  },
+  {
+    id: "demo-mn-2",
+    membership_id: "demo-m-14",
+    customer_id: "demo-c-19",
+    business_unit_id: ACADEMY.id,
+    period: "7d" as const,
+    expiry_date: DEMO_MEMBERSHIPS[13]?.expiry_date ?? null,
+    channel: "whatsapp",
+    body: "Sample academy reminder. (sample)",
+    status: "sent" as const,
+    provider_message_id: "demo-wamid-mn-2",
+    error_details: null,
+    sent_at: daysAgo(2, 16),
+    created_at: daysAgo(2, 16),
+  },
+  {
+    id: "demo-mn-3",
+    membership_id: "demo-m-9",
+    customer_id: "demo-c-16",
+    business_unit_id: ARENA.id,
+    period: "today" as const,
+    expiry_date: DEMO_MEMBERSHIPS[8]?.expiry_date ?? null,
+    channel: "copy",
+    body: "Sample reminder copied for the owner to send later. (sample)",
+    status: "copied" as const,
+    provider_message_id: null,
+    error_details: null,
+    sent_at: null,
+    created_at: daysAgo(0, 9),
+  },
+  {
+    id: "demo-mn-4",
+    membership_id: "demo-m-10",
+    customer_id: "demo-c-3",
+    business_unit_id: ARENA.id,
+    period: "after" as const,
+    expiry_date: DEMO_MEMBERSHIPS[9]?.expiry_date ?? null,
+    channel: "whatsapp",
+    body: "Sample reminder that did not send. (sample)",
+    status: "failed" as const,
+    provider_message_id: null,
+    error_details: "Sample provider error. Not a real send.",
+    sent_at: null,
+    created_at: daysAgo(1, 18),
+  },
+];
 
 export const DEMO_BATCHES = [
   { id: "demo-batch-1", batch_name: "Sample evening kids", days: "Monday – Friday", start_time: "16:00", end_time: "18:00", capacity: 12, active: true, created_at: daysAgo(60) },

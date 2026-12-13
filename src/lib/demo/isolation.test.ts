@@ -9,16 +9,17 @@ import {
   DEMO_FOLLOWUPS,
   DEMO_LEADS,
   DEMO_MEMBERSHIPS,
+  DEMO_MEMBERSHIP_NOTIFICATIONS,
   DEMO_MESSAGES,
   DEMO_STUDENTS,
 } from "./fixtures";
-import { demoMetrics, demoWriteBlocked } from "./data";
+import { demoMetrics, demoReminderRows, demoWriteBlocked } from "./data";
 
 const dir = dirname(fileURLToPath(import.meta.url));
 
 describe("demo data isolation", () => {
   it("never includes the live business WhatsApp number", () => {
-    const blob = JSON.stringify({ DEMO_CUSTOMERS, DEMO_MESSAGES });
+    const blob = JSON.stringify({ DEMO_CUSTOMERS, DEMO_MESSAGES, DEMO_MEMBERSHIP_NOTIFICATIONS });
     expect(blob).not.toContain("9920773308");
     expect(blob).not.toContain("919920773308");
   });
@@ -96,5 +97,21 @@ describe("demo data isolation", () => {
     for (const convo of DEMO_CONVERSATIONS) expect(ids.has(convo.customer_id)).toBe(true);
     const convoIds = new Set(DEMO_CONVERSATIONS.map((c) => c.id));
     for (const message of DEMO_MESSAGES) expect(convoIds.has(message.conversation_id)).toBe(true);
+  });
+
+  it("covers every membership expiry bucket without sending WhatsApp", () => {
+    const lives = new Set(demoReminderRows("all").map((row) => row.lifecycle));
+    expect(lives.has("active")).toBe(true);
+    expect(lives.has("expiring_7")).toBe(true);
+    expect(lives.has("expiring_3")).toBe(true);
+    expect(lives.has("expires_today")).toBe(true);
+    expect(lives.has("expired")).toBe(true);
+    expect(lives.has("renewed")).toBe(true);
+    expect(DEMO_MEMBERSHIP_NOTIFICATIONS.some((n) => n.status === "sent")).toBe(true);
+    expect(DEMO_MEMBERSHIP_NOTIFICATIONS.some((n) => n.status === "copied")).toBe(true);
+    expect(DEMO_MEMBERSHIP_NOTIFICATIONS.some((n) => n.status === "failed")).toBe(true);
+    const demoPage = readFileSync(join(dir, "../../app/demo/membership-reminders/page.tsx"), "utf8");
+    expect(demoPage).toContain("whatsappConfigured={false}");
+    expect(demoPage).not.toContain("notifyMembershipAction");
   });
 });

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { COPY } from "@/lib/crm/copy";
 import { formatIst } from "@/lib/crm/time";
-import { demoCustomer, demoFollowUps, demoLeads, demoMemberships, demoStudents, demoConversations, demoBookings, demoTimeline } from "@/lib/demo/data";
+import { demoCustomer, demoFollowUps, demoLeads, demoMemberships, demoStudents, demoConversations, demoBookings, demoTimeline, demoMembershipNotifications } from "@/lib/demo/data";
 import { Card, PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { FollowUpForm } from "@/components/admin/FollowUpForm";
@@ -18,6 +18,7 @@ export default async function DemoCustomerPage({ params }: { params: Promise<{ i
   const followUps = demoFollowUps("all").filter((f) => f.customer_id === id);
   const convos = demoConversations("all").filter((c) => c.customer_id === id);
   const timeline = demoTimeline(id);
+  const notifications = demoMembershipNotifications(id);
 
   return (
     <div>
@@ -80,6 +81,27 @@ export default async function DemoCustomerPage({ params }: { params: Promise<{ i
           ))}
         </Card>
       </div>
+      <Card className="mt-4">
+        <h2 className="mb-3 font-semibold">Membership reminders</h2>
+        {notifications.length === 0 ? (
+          <p className="text-sm text-[var(--admin-muted)]">No sample reminders for this customer.</p>
+        ) : (
+          <ul className="space-y-3 text-sm">
+            {notifications.map((n) => (
+              <li key={n.id} className="flex items-start justify-between gap-3 border-b border-[var(--admin-line)] pb-3 last:border-0">
+                <div>
+                  <p className="font-medium">{n.period} reminder</p>
+                  <p className="text-[var(--admin-muted)]">{n.body}</p>
+                </div>
+                <div className="text-right">
+                  <StatusBadge value={n.status} />
+                  <p className="mt-1 text-xs text-[var(--admin-muted)]">{formatIst(n.sent_at ?? n.created_at)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
       <Card className="mt-4">
         <h2 className="mb-3 font-semibold">What happened, in order</h2>
         {timeline.length === 0 ? (

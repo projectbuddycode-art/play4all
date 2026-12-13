@@ -11,6 +11,7 @@ import { ToastProvider } from "./Toast";
 import {
   IconAcademy,
   IconBell,
+  IconCalendar,
   IconCard,
   IconChat,
   IconCourt,
@@ -30,6 +31,7 @@ const ITEMS = [
   { suffix: "/customers", label: COPY.nav.customers, icon: IconUsers },
   { suffix: "/bookings", label: COPY.nav.bookings, icon: IconCourt },
   { suffix: "/memberships", label: COPY.nav.memberships, icon: IconCard },
+  { suffix: "/membership-reminders", label: COPY.nav.reminders, icon: IconCalendar },
   { suffix: "/academy", label: COPY.nav.academy, icon: IconAcademy },
   { suffix: "/follow-ups", label: COPY.nav.callbacks, icon: IconBell },
   { suffix: "/whatsapp", label: COPY.nav.whatsapp, icon: IconChat },
@@ -127,7 +129,7 @@ function Nav({
       {ITEMS.map((item) => {
         const href = `${basePath}${item.suffix}${q}`;
         const dest = `${basePath}${item.suffix}` || basePath;
-        const active = item.suffix === "" ? path === basePath : path.startsWith(`${basePath}${item.suffix}`);
+        const active = item.suffix === "" ? path === basePath : path === dest || path.startsWith(`${dest}/`);
         const Icon = item.icon;
         return (
           <Link

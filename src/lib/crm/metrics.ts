@@ -1,10 +1,18 @@
 import { STATUS_LABELS, type LeadStatus } from "./constants";
+import { summariseMemberships } from "./membership-reminders";
 import type { DashboardMetrics } from "./types";
 
 type LeadLike = { status: string; source: string; business_unit_id: string; interest: string; created_at: string };
 type UnitLike = { id: string; name: string; slug: string };
 type BookingLike = { booking_status: string };
-type MemLike = { status: string; payment_status: string; amount: number | null; created_at: string };
+type MemLike = {
+  status: string;
+  payment_status: string;
+  amount: number | null;
+  created_at: string;
+  expiry_date?: string | null;
+  renewed_at?: string | null;
+};
 type StudentLike = { admission_status: string };
 type FollowLike = { due_at: string };
 
@@ -36,6 +44,10 @@ export function emptyMetrics(): DashboardMetrics {
     membershipByStatus: [],
     academyByStatus: [],
     moneyByDay: [],
+    membershipExpiringSoon: 0,
+    membershipExpiringToday: 0,
+    membershipExpired: 0,
+    membershipRenewed: 0,
   };
 }
 
@@ -88,6 +100,7 @@ export function buildMetrics(input: {
   const unitMap = new Map(input.units.map((u) => [u.id, u]));
   const memStatus = new Map<string, number>();
   for (const m of input.memberships) memStatus.set(m.status, (memStatus.get(m.status) ?? 0) + 1);
+  const reminderCounts = summariseMemberships(input.memberships);
   const acStatus = new Map<string, number>();
   for (const s of input.students) acStatus.set(s.admission_status, (acStatus.get(s.admission_status) ?? 0) + 1);
 
@@ -123,5 +136,9 @@ export function buildMetrics(input: {
     membershipByStatus: [...memStatus.entries()].map(([status, n]) => ({ status, count: n })),
     academyByStatus: [...acStatus.entries()].map(([status, n]) => ({ status, count: n })),
     moneyByDay: [...moneyMap.entries()].map(([day, amount]) => ({ day, amount })),
+    membershipExpiringSoon: reminderCounts.expiringSoon,
+    membershipExpiringToday: reminderCounts.expiringToday,
+    membershipExpired: reminderCounts.expired,
+    membershipRenewed: reminderCounts.renewed,
   };
 }
